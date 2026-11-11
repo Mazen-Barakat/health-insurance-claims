@@ -39,12 +39,14 @@ class DemoDataSeederTest extends TestCase
         $this->assertSame(count($currentLimits), count(array_unique($currentLimits)));
     }
 
-    public function test_every_policy_covers_exactly_one_calendar_year(): void
+    public function test_each_member_has_exactly_one_policy_covering_the_current_calendar_year(): void
     {
-        foreach (Policy::all() as $policy) {
-            $this->assertSame('01-01', $policy->coverage_start->format('m-d'));
-            $this->assertSame('12-31', $policy->coverage_end->format('m-d'));
-            $this->assertSame($policy->coverage_start->year, $policy->coverage_end->year);
+        foreach (Member::with('policies')->get() as $member) {
+            $this->assertCount(1, $member->policies, "{$member->member_number} must have exactly one policy.");
+
+            $policy = $member->policies->first();
+            $this->assertSame('2026-01-01', $policy->coverage_start->toDateString());
+            $this->assertSame('2026-12-31', $policy->coverage_end->toDateString());
         }
     }
 
@@ -89,11 +91,15 @@ class DemoDataSeederTest extends TestCase
             ->assertJsonPath('data.0.current_policy.annual_limit', '10000.00')
             ->assertJsonPath('data.0.current_policy.remaining_benefit', '10000.00');
 
-        // A member with no policy covering today.
-        $this->getJson('/api/v1/members?search=MBR-100007')
-            ->assertJsonPath('data.0.current_policy', null);
+        // Every member is covered today.
+        $this->getJson('/api/v1/dashboard/stats')
+            ->assertJsonPath('data.members.with_active_coverage', Member::query()->count());
 
-        // A pending claim that cannot be approved for lack of benefit.
+        // A pending claim exactly equal to the remaining benefit (approvable)...
+        $this->getJson('/api/v1/members?search=MBR-100004')
+            ->assertJsonPath('data.0.current_policy.remaining_benefit', '1500.00');
+
+        // ...and a pending claim that cannot be approved for lack of benefit.
         $blocked = Claim::query()
             ->where('status', 'pending')
             ->get()
