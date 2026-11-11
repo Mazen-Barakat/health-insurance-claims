@@ -40,6 +40,13 @@ echo "Database is ready."
 php artisan migrate --force --no-interaction
 php artisan db:seed --force --no-interaction
 
+# In production, cache configuration and routes for faster requests.
+# Done at start-up because configuration depends on the container's environment.
+if [ "$APP_ENV" = "production" ]; then
+    php artisan config:cache --no-interaction
+    php artisan route:cache --no-interaction
+fi
+
 chown -R www-data:www-data storage bootstrap/cache
 
 exec "$@"
