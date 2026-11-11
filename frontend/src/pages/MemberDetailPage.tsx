@@ -281,7 +281,7 @@ function Fact({ icon: Icon, label, value }: { icon: LucideIcon; label: string; v
       </span>
       <div className="min-w-0">
         <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</dt>
-        <dd className="tabular mt-0.5 truncate font-medium text-slate-900">{value}</dd>
+        <dd className="mt-0.5 truncate font-medium text-slate-900">{value}</dd>
       </div>
     </div>
   )

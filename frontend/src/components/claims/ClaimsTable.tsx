@@ -145,7 +145,7 @@ export function ClaimsTable({
                 <td className="whitespace-nowrap py-4 pl-6 pr-4">
                   <Link
                     to={`/claims/${claim.id}`}
-                    className="tabular rounded-sm font-semibold text-brand-700 after:absolute after:inset-0 hover:underline"
+                    className="rounded-sm font-semibold text-brand-700 after:absolute after:inset-0 hover:underline"
                   >
                     {claim.reference}
                   </Link>
@@ -153,7 +153,7 @@ export function ClaimsTable({
                 {!hideMember && (
                   <td className="whitespace-nowrap px-4 py-4">
                     <p className="font-medium text-slate-900">{claim.member.full_name}</p>
-                    <p className="tabular text-xs text-slate-500">{claim.member.member_number}</p>
+                    <p className="text-xs text-slate-500">{claim.member.member_number}</p>
                   </td>
                 )}
                 <td

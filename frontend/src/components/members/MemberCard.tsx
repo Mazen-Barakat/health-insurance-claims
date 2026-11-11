@@ -32,7 +32,7 @@ export function MemberCard({ member }: MemberCardProps) {
               {member.full_name}
             </Link>
           </h2>
-          <p className="tabular mt-0.5 text-sm text-slate-500">{member.member_number}</p>
+          <p className="mt-0.5 text-sm text-slate-500">{member.member_number}</p>
         </div>
         <ArrowRight
           className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600"

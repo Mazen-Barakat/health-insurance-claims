@@ -56,7 +56,7 @@ export function CoverageSummary({ member, policy }: CoverageSummaryProps) {
           <MemberAvatar name={member.full_name} seed={member.id} />
           <div className="min-w-0">
             <p className="truncate font-semibold text-slate-900">{member.full_name}</p>
-            <p className="tabular text-sm text-slate-500">{member.member_number}</p>
+            <p className="text-sm text-slate-500">{member.member_number}</p>
           </div>
         </Link>
 

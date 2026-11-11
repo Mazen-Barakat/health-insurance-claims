@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Menu, ShieldPlus, X } from 'lucide-react'
+import { PageSkeleton } from '@/components/layout/PageSkeleton'
 import { Sidebar } from '@/components/layout/Sidebar'
 
 /**
@@ -91,7 +92,9 @@ export function AppLayout() {
 
       <main id="main-content" tabIndex={-1} className="focus:outline-none lg:pl-64">
         <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
-          <Outlet />
+          <Suspense fallback={<PageSkeleton />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
     </div>
