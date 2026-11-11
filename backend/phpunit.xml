@@ -30,6 +30,7 @@
         <server name="DB_CONNECTION" value="mysql" force="true"/>
         <server name="DB_DATABASE" value="claims_test" force="true"/>
         <server name="LOG_CHANNEL" value="null" force="true"/>
+        <server name="DECISION_LOG_CHANNEL" value="null" force="true"/>
         <server name="QUEUE_CONNECTION" value="sync" force="true"/>
         <server name="SESSION_DRIVER" value="array" force="true"/>
 
@@ -39,6 +40,7 @@
         <env name="DB_CONNECTION" value="mysql" force="true"/>
         <env name="DB_DATABASE" value="claims_test" force="true"/>
         <env name="LOG_CHANNEL" value="null" force="true"/>
+        <env name="DECISION_LOG_CHANNEL" value="null" force="true"/>
         <env name="QUEUE_CONNECTION" value="sync" force="true"/>
         <env name="SESSION_DRIVER" value="array" force="true"/>
     </php>
