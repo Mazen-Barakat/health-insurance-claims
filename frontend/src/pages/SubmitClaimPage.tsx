@@ -10,7 +10,7 @@ import {
   claimFormSchema,
   policyCovering,
   type ClaimFormValues,
-} from '@/components/claims/claimFormSchema'
+} from '@/schemas/claimForm'
 import { CoverageSummary } from '@/components/claims/CoverageSummary'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Alert } from '@/components/ui/Alert'
@@ -21,7 +21,7 @@ import { ErrorState } from '@/components/ui/ErrorState'
 import { Field, Input, Select } from '@/components/ui/Field'
 import { fieldDescriptionId } from '@/components/ui/fieldIds'
 import { LoadingRegion, Skeleton } from '@/components/ui/Skeleton'
-import { useProviders } from '@/hooks/useClaims'
+import { useProviders } from '@/hooks/useProviders'
 import { useSubmitClaim } from '@/hooks/useClaimMutations'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMembers } from '@/hooks/useMembers'

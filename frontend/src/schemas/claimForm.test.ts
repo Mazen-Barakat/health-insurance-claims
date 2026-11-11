@@ -5,7 +5,7 @@ import {
   isRealDay,
   policyCovering,
   type ClaimFormValues,
-} from '@/components/claims/claimFormSchema'
+} from '@/schemas/claimForm'
 import type { PolicyCoverage } from '@/types/api'
 
 const TODAY = '2026-06-15'

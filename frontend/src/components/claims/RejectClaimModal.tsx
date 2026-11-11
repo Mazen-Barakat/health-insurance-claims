@@ -1,33 +1,17 @@
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import { XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Field, Textarea } from '@/components/ui/Field'
 import { fieldDescriptionId } from '@/components/ui/fieldIds'
 import { Modal } from '@/components/ui/Modal'
-
-/** Longest reason the API accepts. */
-const MAX_REASON_LENGTH = 1000
-
-const schema = z.object({
-  reason: z
-    .string()
-    .trim()
-    .min(1, 'Please give a reason for rejecting this claim.')
-    .min(5, 'The rejection reason must be at least 5 characters.')
-    .max(MAX_REASON_LENGTH, `The rejection reason cannot be longer than ${MAX_REASON_LENGTH} characters.`),
-})
-
-type RejectFormValues = z.infer<typeof schema>
-
-/** Reasons that cover the most common rejections, offered as shortcuts. */
-const SUGGESTED_REASONS = [
-  'The requested amount exceeds the remaining annual benefit.',
-  'The treatment is not covered by the policy.',
-  'This is a duplicate of a claim that was already submitted.',
-]
+import {
+  MAX_REASON_LENGTH,
+  rejectClaimSchema,
+  SUGGESTED_REJECTION_REASONS,
+  type RejectClaimValues,
+} from '@/schemas/rejectClaim'
 
 export interface RejectClaimModalProps {
   /** Whether the dialog is shown. */
@@ -67,7 +51,7 @@ export function RejectClaimModal({
     watch,
     setError,
     formState: { errors },
-  } = useForm<RejectFormValues>({ resolver: zodResolver(schema), defaultValues: { reason: '' } })
+  } = useForm<RejectClaimValues>({ resolver: zodResolver(rejectClaimSchema), defaultValues: { reason: '' } })
 
   useEffect(() => {
     if (open) {
@@ -82,7 +66,7 @@ export function RejectClaimModal({
   }, [serverError, setError])
 
   const length = watch('reason').length
-  const suggestions = insufficientBenefit ? SUGGESTED_REASONS : [...SUGGESTED_REASONS.slice(1), SUGGESTED_REASONS[0]]
+  const suggestions = insufficientBenefit ? SUGGESTED_REJECTION_REASONS : [...SUGGESTED_REJECTION_REASONS.slice(1), SUGGESTED_REJECTION_REASONS[0]]
 
   return (
     <Modal
