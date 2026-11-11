@@ -30,7 +30,7 @@ export function MembersPage() {
     <>
       <PageHeader
         title="Members"
-        description="Coverage for every insured member: coverage dates, annual limit and the benefit still available."
+        description="Everyone with a policy, how long they are covered for, and how much benefit they have left."
       />
 
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -95,7 +95,7 @@ export function MembersPage() {
               icon={<Users className="h-5 w-5" aria-hidden="true" />}
               imageUrl={IMAGES.stethoscope}
               title="No members yet"
-              description="Members appear here once they have been added to the system. Member registration is handled outside this application."
+              description="Members are added outside this application, and they will show up here once they are."
             />
           )}
         </Card>

@@ -76,7 +76,7 @@ export function RejectClaimModal({
       onClose={onClose}
       busy={submitting}
       title={`Reject claim ${reference}`}
-      description="The member will not be reimbursed for this claim. This decision is final and cannot be changed later."
+      description="The member won't be paid for this claim. You can't undo this."
       icon={
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-danger-50 text-danger-600">
           <XCircle className="h-6 w-6" aria-hidden="true" />
@@ -104,20 +104,20 @@ export function RejectClaimModal({
           label="Reason for rejection"
           required
           error={errors.reason?.message}
-          hint={`Explain the decision clearly; it is kept with the claim. ${length}/${MAX_REASON_LENGTH} characters.`}
+          hint={`The member's file keeps this reason. ${length} of ${MAX_REASON_LENGTH} characters.`}
         >
           <Textarea
             id="rejection-reason"
             rows={4}
             maxLength={MAX_REASON_LENGTH}
-            placeholder="e.g. The requested amount exceeds the remaining annual benefit."
+            placeholder="For example, the treatment is not covered by the policy."
             aria-invalid={Boolean(errors.reason)}
             aria-describedby={fieldDescriptionId('rejection-reason')}
             {...register('reason')}
           />
         </Field>
         <div>
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-ink-500">Common reasons</p>
+          <p className="mb-2 text-xs font-medium text-ink-500">Common reasons</p>
           <div className="flex flex-wrap gap-2">
             {suggestions.map((reason) => (
               <button
