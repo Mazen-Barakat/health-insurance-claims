@@ -47,6 +47,20 @@ The diagram shows two reviewers approving claims on one policy at the same momen
 
 `tests/Feature/ConcurrentReviewTest.php` runs this race with separate PHP processes, each with its own MySQL connection. Ten reviewers approving ten 3,000 claims against a 10,000 limit end with exactly three approved. With the locks removed, the same test approves all ten, so it catches the race it is meant to prevent.
 
+## Safeguards
+
+| Safeguard | How it works | Where |
+| --- | --- | --- |
+| Possible duplicates | Same member, provider (ignoring case and spaces), treatment date and amount. Shown on the form and the claim page; never blocks | `DuplicateClaimFinder`, `GET /claims/possible-duplicates` |
+| Rate limits | Per client IP: 300 reads and 60 writes a minute (configurable). Nginx and the Vite proxy forward the real client address; Laravel trusts it only from private networks. Over the limit: 429 with `Retry-After` | `AppServiceProvider`, `routes/api.php` |
+| Decision log | One JSON line per approval, rejection or refusal, with the benefit before and after. Written after the transaction commits | `DecisionLog` contract, `ChannelDecisionLog`, `decisions` log channel |
+
+**Why there is no server cache:** the remaining benefit must always be exact, and a cached value could be stale exactly when two people decide. Every query here is small and indexed. If traffic grew, the first steps would be more PHP-FPM workers and a read replica for lists; a short cache would only suit data that may be a little stale, such as the provider list.
+
+## Production setup
+
+`docker-compose.prod.yml` runs one Nginx container that serves the built React app and passes `/api` to PHP-FPM. Debug is off, dev dependencies and tests are left out, config and routes are cached, and OPcache skips file checks. Built assets are gzipped and cached for a year.
+
 ## Backend layers
 
 ```text
