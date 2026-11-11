@@ -46,7 +46,7 @@ export function PoliciesTable({ policies }: PoliciesTableProps) {
           {policies.map((policy) => (
             <tr key={policy.id} className="border-b border-slate-100 last:border-0">
               <td className="px-6 py-4">
-                <p className="tabular font-medium text-slate-900">{policy.policy_number}</p>
+                <p className="font-medium text-slate-900">{policy.policy_number}</p>
                 <div className="mt-1.5">
                   <CoverageBadge state={policy.state} />
                 </div>

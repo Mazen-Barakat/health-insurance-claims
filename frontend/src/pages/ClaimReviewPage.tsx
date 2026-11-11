@@ -141,7 +141,7 @@ function ClaimDetailsCard({ claim }: { claim: ClaimDetail }) {
             <Link to={`/members/${claim.member.id}`} className="rounded-sm font-medium text-brand-700 hover:underline">
               {claim.member.full_name}
             </Link>
-            <span className="tabular block text-sm text-slate-500">{claim.member.member_number}</span>
+            <span className="block text-sm text-slate-500">{claim.member.member_number}</span>
           </Detail>
           <Detail icon={Building2} label="Healthcare provider">
             {claim.provider.name}
@@ -150,7 +150,7 @@ function ClaimDetailsCard({ claim }: { claim: ClaimDetail }) {
             {formatDate(claim.treatment_date)}
           </Detail>
           <Detail icon={ShieldCheck} label="Policy">
-            <span className="tabular">{claim.policy.policy_number}</span>
+            <span>{claim.policy.policy_number}</span>
             <span className="tabular block text-sm text-slate-500">
               {formatPeriod(claim.policy.coverage_start, claim.policy.coverage_end)}
             </span>
