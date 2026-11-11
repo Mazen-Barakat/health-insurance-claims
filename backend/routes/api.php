@@ -1,6 +1,7 @@
 <?php
 
 use App\Presentation\Http\Controllers\Api\ClaimController;
+use App\Presentation\Http\Controllers\Api\ClaimReviewController;
 use App\Presentation\Http\Controllers\Api\HealthcareProviderController;
 use App\Presentation\Http\Controllers\Api\MemberController;
 use Illuminate\Support\Facades\Route;
@@ -27,4 +28,9 @@ Route::prefix('v1')->group(function (): void {
 
     // Claims
     Route::post('/claims', [ClaimController::class, 'store']);
+    Route::get('/claims/{claim}', [ClaimController::class, 'show'])->whereNumber('claim');
+
+    // Review decisions (final)
+    Route::post('/claims/{claim}/approve', [ClaimReviewController::class, 'approve'])->whereNumber('claim');
+    Route::post('/claims/{claim}/reject', [ClaimReviewController::class, 'reject'])->whereNumber('claim');
 });
