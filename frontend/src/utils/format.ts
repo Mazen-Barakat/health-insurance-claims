@@ -24,16 +24,6 @@ export function formatMoney(amount: string, currency: string): string {
 }
 
 /**
- * Format a decimal string as a compact figure for headline cards, e.g. "118.2K".
- */
-export function formatCompactMoney(amount: string): string {
-  return new Intl.NumberFormat('en-US', {
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  }).format(Number(amount))
-}
-
-/**
  * Format a calendar day ("2026-03-10") as "10 Mar 2026".
  * The parts are read directly so no timezone conversion can shift the day.
  */
@@ -101,4 +91,28 @@ export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
 
   return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '')).toUpperCase()
+}
+
+/**
+ * How long ago something happened, in whole days, for phrases such as
+ * "waiting 3 days". Returns "today" for anything under a day.
+ */
+export function formatWaitingTime(iso: string, now: Date = new Date()): string {
+  const days = Math.floor((now.getTime() - new Date(iso).getTime()) / 86_400_000)
+
+  return days < 1 ? 'today' : pluralise(days, 'day')
+}
+
+/**
+ * "Good morning", "Good afternoon" or "Good evening" for the current time in
+ * the given timezone, so the greeting matches the team's working day.
+ */
+export function greeting(timeZone: string, now: Date = new Date()): string {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone }).format(now))
+
+  if (hour < 12) {
+    return 'Good morning'
+  }
+
+  return hour < 17 ? 'Good afternoon' : 'Good evening'
 }

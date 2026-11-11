@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  amountStanding,
-  claimFormSchema,
-  isRealDay,
-  policyCovering,
-  type ClaimFormValues,
-} from '@/components/claims/claimFormSchema'
+import { amountStanding, claimFormSchema, isRealDay, policyCovering, type ClaimFormValues } from '@/schemas/claimForm'
 import type { PolicyCoverage } from '@/types/api'
 
 const TODAY = '2026-06-15'

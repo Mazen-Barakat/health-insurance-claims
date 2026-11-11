@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-11-11
+
+### Changed
+
+- **Dashboard:** a greeting with the day's workload and how long the oldest claim has waited, then the claims waiting for review, oldest first. The banner and the Quick actions cards, which repeated the same links, are gone.
+- **Claim page:** each figure appears once. When a claim can't be approved, one sentence says why ("It is EGP 500.00 more than the EGP 1,500.00 left on the policy"), and approving shows what will be left.
+- **Wording:** plain, short sentences throughout. Labels are in sentence case, and card titles have no decorative icon tiles.
+- **Structure:** pages only arrange sections, which now live in `components/`. Validation is in `src/schemas`, and `frontend/README.md` documents the folders and conventions.
+
 ## [1.1.1] - 2026-11-11
 
 ### Changed
