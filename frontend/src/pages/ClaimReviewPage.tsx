@@ -133,15 +133,15 @@ function ClaimDetailsCard({ claim }: { claim: ClaimDetail }) {
       <CardBody>
         <div className="mb-6 rounded-2xl bg-gradient-to-br from-brand-50 to-white p-5 ring-1 ring-inset ring-brand-100">
           <p className="text-sm font-medium text-brand-700">Requested reimbursement</p>
-          <p className="tabular mt-1 text-3xl font-bold tracking-tight text-slate-900">{money(claim.amount)}</p>
-          <p className="mt-1 text-sm text-slate-500">Submitted {dateTime(claim.submitted_at)}</p>
+          <p className="tabular mt-1 text-3xl font-bold tracking-tight text-ink-900">{money(claim.amount)}</p>
+          <p className="mt-1 text-sm text-ink-500">Submitted {dateTime(claim.submitted_at)}</p>
         </div>
         <dl className="grid gap-5 sm:grid-cols-2">
           <Detail icon={UserRound} label="Member">
             <Link to={`/members/${claim.member.id}`} className="rounded-sm font-medium text-brand-700 hover:underline">
               {claim.member.full_name}
             </Link>
-            <span className="block text-sm text-slate-500">{claim.member.member_number}</span>
+            <span className="block text-sm text-ink-500">{claim.member.member_number}</span>
           </Detail>
           <Detail icon={Building2} label="Healthcare provider">
             {claim.provider.name}
@@ -151,7 +151,7 @@ function ClaimDetailsCard({ claim }: { claim: ClaimDetail }) {
           </Detail>
           <Detail icon={ShieldCheck} label="Policy">
             <span>{claim.policy.policy_number}</span>
-            <span className="tabular block text-sm text-slate-500">
+            <span className="tabular block text-sm text-ink-500">
               {formatPeriod(claim.policy.coverage_start, claim.policy.coverage_end)}
             </span>
           </Detail>
@@ -180,18 +180,18 @@ function BenefitCard({ claim }: { claim: ClaimDetail }) {
         {claim.status === 'pending' && (
           <dl className="tabular grid gap-3 text-sm sm:grid-cols-3">
             <div className="rounded-xl bg-surface-muted p-4">
-              <dt className="text-slate-500">Remaining now</dt>
-              <dd className="mt-1 font-semibold text-slate-900">{money(review.remaining_benefit)}</dd>
+              <dt className="text-ink-500">Remaining now</dt>
+              <dd className="mt-1 font-semibold text-ink-900">{money(review.remaining_benefit)}</dd>
             </div>
             <div className="rounded-xl bg-surface-muted p-4">
-              <dt className="text-slate-500">This claim</dt>
-              <dd className="mt-1 font-semibold text-slate-900">{money(claim.amount)}</dd>
+              <dt className="text-ink-500">This claim</dt>
+              <dd className="mt-1 font-semibold text-ink-900">{money(claim.amount)}</dd>
             </div>
             <div className="rounded-xl bg-surface-muted p-4">
-              <dt className="text-slate-500">{review.can_approve ? 'Left if approved' : 'Shortfall'}</dt>
+              <dt className="text-ink-500">{review.can_approve ? 'Left if approved' : 'Shortfall'}</dt>
               <dd
                 className={
-                  review.can_approve ? 'mt-1 font-semibold text-slate-900' : 'mt-1 font-semibold text-rose-700'
+                  review.can_approve ? 'mt-1 font-semibold text-ink-900' : 'mt-1 font-semibold text-danger-700'
                 }
               >
                 {review.can_approve
@@ -272,10 +272,10 @@ function DecisionCard({ claim }: { claim: ClaimDetail }) {
           >
             {approved
               ? 'The amount has been deducted from the remaining benefit.'
-              : `Reason: ${claim.rejection_reason ?? '—'}`}
+              : `Reason: ${claim.rejection_reason ?? 'not recorded'}`}
             {claim.reviewed_at && <span className="mt-1 block text-xs opacity-80">{dateTime(claim.reviewed_at)}</span>}
           </Alert>
-          <p className="flex items-start gap-2 text-sm text-slate-500">
+          <p className="flex items-start gap-2 text-sm text-ink-500">
             <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             Decisions are final. This claim cannot be changed or reviewed again.
           </p>
@@ -285,7 +285,7 @@ function DecisionCard({ claim }: { claim: ClaimDetail }) {
   }
 
   return (
-    <Card className="ring-1 ring-amber-200">
+    <Card className="ring-1 ring-warning-200">
       <CardHeader
         icon={<Gavel className="h-5 w-5" aria-hidden="true" />}
         title="Review this claim"
@@ -323,7 +323,7 @@ function DecisionCard({ claim }: { claim: ClaimDetail }) {
           <Button
             variant="secondary"
             size="lg"
-            className="text-rose-700 hover:border-rose-200 hover:bg-rose-50"
+            className="text-danger-700 hover:border-danger-200 hover:bg-danger-50"
             icon={<XCircle className="h-5 w-5" aria-hidden="true" />}
             disabled={!review.can_reject}
             onClick={() => {
@@ -362,12 +362,12 @@ function DecisionCard({ claim }: { claim: ClaimDetail }) {
 function Detail({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
   return (
     <div className="flex gap-3">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-sunken text-slate-500">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-sunken text-ink-500">
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</dt>
-        <dd className="mt-0.5 font-medium text-slate-900">{children}</dd>
+        <dt className="text-xs font-medium uppercase tracking-wide text-ink-500">{label}</dt>
+        <dd className="mt-0.5 font-medium text-ink-900">{children}</dd>
       </div>
     </div>
   )
