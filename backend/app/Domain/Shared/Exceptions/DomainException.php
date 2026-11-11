@@ -33,4 +33,16 @@ abstract class DomainException extends RuntimeException
     {
         return [];
     }
+
+    /**
+     * Messages keyed by the input field responsible for the violation, so a
+     * form can show the problem next to the right field. Empty when the
+     * violation is not tied to a single field.
+     *
+     * @return array<string, list<string>>
+     */
+    public function fieldErrors(): array
+    {
+        return [];
+    }
 }

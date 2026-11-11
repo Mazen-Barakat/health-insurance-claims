@@ -7,12 +7,25 @@ use App\Domain\Policies\Contracts\PolicyRepository;
 use App\Domain\Policies\Models\Policy;
 use App\Domain\Policies\ValueObjects\BenefitSummary;
 use App\Domain\Shared\ValueObjects\Money;
+use Carbon\CarbonInterface;
 
 /**
  * Eloquent implementation of the policy repository.
  */
 final class EloquentPolicyRepository implements PolicyRepository
 {
+    /**
+     * {@inheritDoc}
+     */
+    public function findCovering(int $memberId, CarbonInterface $date): ?Policy
+    {
+        return Policy::query()
+            ->where('member_id', $memberId)
+            ->covering($date)
+            ->orderByDesc('coverage_start')
+            ->first();
+    }
+
     /**
      * {@inheritDoc}
      */
