@@ -66,7 +66,9 @@ export function RejectClaimModal({
   }, [serverError, setError])
 
   const length = watch('reason').length
-  const suggestions = insufficientBenefit ? SUGGESTED_REJECTION_REASONS : [...SUGGESTED_REJECTION_REASONS.slice(1), SUGGESTED_REJECTION_REASONS[0]]
+  const suggestions = insufficientBenefit
+    ? SUGGESTED_REJECTION_REASONS
+    : [...SUGGESTED_REJECTION_REASONS.slice(1), SUGGESTED_REJECTION_REASONS[0]]
 
   return (
     <Modal

@@ -5,12 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { Building2, FilePlus2, Info, Send } from 'lucide-react'
 import { isApiError } from '@/api/client'
-import {
-  amountStanding,
-  claimFormSchema,
-  policyCovering,
-  type ClaimFormValues,
-} from '@/schemas/claimForm'
+import { amountStanding, claimFormSchema, policyCovering, type ClaimFormValues } from '@/schemas/claimForm'
 import { CoverageSummary } from '@/components/claims/CoverageSummary'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Alert } from '@/components/ui/Alert'
