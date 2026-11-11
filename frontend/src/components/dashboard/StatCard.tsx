@@ -6,13 +6,14 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { cn } from '@/utils/cn'
 
 /** Colour accent of a statistic. */
-export type StatTone = 'brand' | 'amber' | 'emerald' | 'rose'
+export type StatTone = 'brand' | 'warning' | 'success' | 'danger'
 
-const TONES: Record<StatTone, { tile: string; bar: string }> = {
-  brand: { tile: 'bg-brand-50 text-brand-600', bar: 'from-brand-400 to-brand-600' },
-  amber: { tile: 'bg-amber-50 text-amber-600', bar: 'from-amber-300 to-amber-500' },
-  emerald: { tile: 'bg-emerald-50 text-emerald-600', bar: 'from-emerald-400 to-emerald-600' },
-  rose: { tile: 'bg-rose-50 text-rose-600', bar: 'from-rose-400 to-rose-600' },
+/** Icon tile colours. The figure itself always stays in neutral ink. */
+const TONES: Record<StatTone, string> = {
+  brand: 'bg-brand-50 text-brand-600',
+  warning: 'bg-warning-50 text-warning-600',
+  success: 'bg-success-50 text-success-600',
+  danger: 'bg-danger-50 text-danger-600',
 }
 
 export interface StatCardProps {
@@ -35,24 +36,21 @@ export interface StatCardProps {
  * summarises, so every number is one click away from its detail.
  */
 export function StatCard({ label, value, detail, icon: Icon, tone, to, linkLabel }: StatCardProps) {
-  const colours = TONES[tone]
-
   return (
-    <Card interactive className="group relative overflow-hidden">
-      <div className={cn('absolute inset-x-0 top-0 h-1 bg-gradient-to-r', colours.bar)} aria-hidden="true" />
-      <div className="p-6">
-        <div className="flex items-start justify-between gap-3">
-          <span className={cn('flex h-11 w-11 items-center justify-center rounded-xl', colours.tile)}>
-            <Icon className="h-5 w-5" aria-hidden="true" />
+    <Card interactive className="group relative">
+      <div className="p-5">
+        <div className="flex items-center gap-3">
+          <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', TONES[tone])}>
+            <Icon className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
           </span>
+          <p className="min-w-0 flex-1 text-sm font-semibold text-ink-600">{label}</p>
           <ArrowUpRight
-            className="h-4 w-4 text-slate-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-600"
+            className="h-4 w-4 shrink-0 text-ink-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-600"
             aria-hidden="true"
           />
         </div>
-        <p className="mt-5 text-sm font-medium text-slate-500">{label}</p>
-        <p className="tabular mt-1 text-2xl font-bold tracking-tight text-slate-900">{value}</p>
-        <p className="mt-1.5 text-sm text-slate-500">{detail}</p>
+        <p className="tabular mt-4 text-[1.75rem] font-bold leading-none tracking-tight text-ink-900">{value}</p>
+        <p className="mt-2 text-sm text-ink-500">{detail}</p>
         <Link to={to} className="absolute inset-0 rounded-2xl" aria-label={linkLabel} />
       </div>
     </Card>
@@ -64,10 +62,12 @@ export function StatCard({ label, value, detail, icon: Icon, tone, to, linkLabel
  */
 export function StatCardSkeleton() {
   return (
-    <Card className="p-6">
-      <Skeleton className="h-11 w-11 rounded-xl" />
-      <Skeleton className="mt-5 h-4 w-28" />
-      <Skeleton className="mt-2 h-7 w-36" />
+    <Card className="p-5">
+      <div className="flex items-center gap-3">
+        <Skeleton className="h-9 w-9 rounded-lg" />
+        <Skeleton className="h-4 w-28" />
+      </div>
+      <Skeleton className="mt-4 h-7 w-36" />
       <Skeleton className="mt-2 h-4 w-40" />
     </Card>
   )

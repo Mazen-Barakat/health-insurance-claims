@@ -38,7 +38,7 @@ export function AppLayout() {
     <div className="min-h-screen">
       <a
         href="#main-content"
-        className="sr-only left-4 top-4 z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand-700 shadow-raised focus:not-sr-only focus:fixed"
+        className="sr-only left-4 top-4 z-50 rounded-lg bg-surface px-4 py-2 text-sm font-semibold text-brand-700 shadow-raised focus:not-sr-only focus:fixed"
       >
         Skip to main content
       </a>
@@ -49,19 +49,19 @@ export function AppLayout() {
       </aside>
 
       {/* Tablet top bar */}
-      <div className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur lg:hidden">
+      <div className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-ink-200 bg-white/90 px-4 backdrop-blur lg:hidden">
         <Link to="/" className="flex items-center gap-2.5 rounded-lg">
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
             <ShieldPlus className="h-5 w-5" aria-hidden="true" />
           </span>
-          <span className="text-sm font-semibold text-slate-900">Claims Operations</span>
+          <span className="text-sm font-semibold text-ink-900">Claims Operations</span>
         </Link>
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
           aria-expanded={drawerOpen}
           aria-controls="navigation-drawer"
-          className="rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-100"
+          className="rounded-lg p-2 text-ink-600 transition-colors hover:bg-ink-100"
         >
           <Menu className="h-6 w-6" aria-hidden="true" />
           <span className="sr-only">Open navigation</span>
@@ -72,7 +72,7 @@ export function AppLayout() {
       {drawerOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div
-            className="absolute inset-0 animate-fade-in bg-slate-900/50"
+            className="absolute inset-0 animate-fade-in bg-ink-900/50"
             aria-hidden="true"
             onClick={() => setDrawerOpen(false)}
           />
@@ -81,7 +81,7 @@ export function AppLayout() {
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
-              className="absolute right-3 top-5 rounded-lg p-2 text-brand-100 transition-colors hover:bg-white/10 focus-visible:ring-offset-brand-950"
+              className="absolute right-3 top-5 rounded-lg p-2 text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900"
             >
               <X className="h-5 w-5" aria-hidden="true" />
               <span className="sr-only">Close navigation</span>
