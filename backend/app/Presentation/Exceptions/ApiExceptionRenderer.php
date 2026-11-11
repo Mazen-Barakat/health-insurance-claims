@@ -59,13 +59,16 @@ final class ApiExceptionRenderer
      */
     private function domain(DomainException $exception): JsonResponse
     {
-        $details = $exception->details();
+        $extra = array_filter([
+            'errors' => $exception->fieldErrors(),
+            'details' => $exception->details(),
+        ]);
 
         return $this->respond(
             $exception->httpStatus(),
             $exception->errorCode(),
             $exception->getMessage(),
-            $details === [] ? [] : ['details' => $details],
+            $extra,
         );
     }
 
