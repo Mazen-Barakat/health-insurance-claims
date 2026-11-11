@@ -1,33 +1,17 @@
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import { XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Field, Textarea } from '@/components/ui/Field'
 import { fieldDescriptionId } from '@/components/ui/fieldIds'
 import { Modal } from '@/components/ui/Modal'
-
-/** Longest reason the API accepts. */
-const MAX_REASON_LENGTH = 1000
-
-const schema = z.object({
-  reason: z
-    .string()
-    .trim()
-    .min(1, 'Please give a reason for rejecting this claim.')
-    .min(5, 'The rejection reason must be at least 5 characters.')
-    .max(MAX_REASON_LENGTH, `The rejection reason cannot be longer than ${MAX_REASON_LENGTH} characters.`),
-})
-
-type RejectFormValues = z.infer<typeof schema>
-
-/** Reasons that cover the most common rejections, offered as shortcuts. */
-const SUGGESTED_REASONS = [
-  'The requested amount exceeds the remaining annual benefit.',
-  'The treatment is not covered by the policy.',
-  'This is a duplicate of a claim that was already submitted.',
-]
+import {
+  MAX_REASON_LENGTH,
+  rejectClaimSchema,
+  SUGGESTED_REJECTION_REASONS,
+  type RejectClaimValues,
+} from '@/schemas/rejectClaim'
 
 export interface RejectClaimModalProps {
   /** Whether the dialog is shown. */
@@ -67,7 +51,7 @@ export function RejectClaimModal({
     watch,
     setError,
     formState: { errors },
-  } = useForm<RejectFormValues>({ resolver: zodResolver(schema), defaultValues: { reason: '' } })
+  } = useForm<RejectClaimValues>({ resolver: zodResolver(rejectClaimSchema), defaultValues: { reason: '' } })
 
   useEffect(() => {
     if (open) {
@@ -82,7 +66,9 @@ export function RejectClaimModal({
   }, [serverError, setError])
 
   const length = watch('reason').length
-  const suggestions = insufficientBenefit ? SUGGESTED_REASONS : [...SUGGESTED_REASONS.slice(1), SUGGESTED_REASONS[0]]
+  const suggestions = insufficientBenefit
+    ? SUGGESTED_REJECTION_REASONS
+    : [...SUGGESTED_REJECTION_REASONS.slice(1), SUGGESTED_REJECTION_REASONS[0]]
 
   return (
     <Modal
@@ -90,7 +76,7 @@ export function RejectClaimModal({
       onClose={onClose}
       busy={submitting}
       title={`Reject claim ${reference}`}
-      description="The member will not be reimbursed for this claim. This decision is final and cannot be changed later."
+      description="The member won't be paid for this claim. You can't undo this."
       icon={
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-danger-50 text-danger-600">
           <XCircle className="h-6 w-6" aria-hidden="true" />
@@ -118,20 +104,20 @@ export function RejectClaimModal({
           label="Reason for rejection"
           required
           error={errors.reason?.message}
-          hint={`Explain the decision clearly; it is kept with the claim. ${length}/${MAX_REASON_LENGTH} characters.`}
+          hint={`The member's file keeps this reason. ${length} of ${MAX_REASON_LENGTH} characters.`}
         >
           <Textarea
             id="rejection-reason"
             rows={4}
             maxLength={MAX_REASON_LENGTH}
-            placeholder="e.g. The requested amount exceeds the remaining annual benefit."
+            placeholder="For example, the treatment is not covered by the policy."
             aria-invalid={Boolean(errors.reason)}
             aria-describedby={fieldDescriptionId('rejection-reason')}
             {...register('reason')}
           />
         </Field>
         <div>
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-ink-500">Common reasons</p>
+          <p className="mb-2 text-xs font-medium text-ink-500">Common reasons</p>
           <div className="flex flex-wrap gap-2">
             {suggestions.map((reason) => (
               <button

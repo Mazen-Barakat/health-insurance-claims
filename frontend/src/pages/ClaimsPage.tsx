@@ -78,7 +78,7 @@ export function ClaimsPage() {
     <>
       <PageHeader
         title="Claims"
-        description="Search by member number, filter by status, and open a claim to approve or reject it."
+        description="Find a claim by member number or status, then open it to approve or reject."
         actions={
           <>
             <Button
@@ -183,7 +183,7 @@ export function ClaimsPage() {
                     icon={<Inbox className="h-5 w-5" aria-hidden="true" />}
                     imageUrl={IMAGES.desk}
                     title="No claims yet"
-                    description="Submitted claims appear here, ready for review. Start by recording a claim for a member."
+                    description="Claims show up here as soon as they are submitted."
                     action={
                       <Link to="/claims/new" className={buttonClasses('primary')}>
                         <FilePlus2 className="h-4 w-4" aria-hidden="true" />

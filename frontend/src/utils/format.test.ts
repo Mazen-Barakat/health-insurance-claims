@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatDateTime, formatMoney, formatPeriod, initials, pluralise } from '@/utils/format'
+import {
+  formatDate,
+  formatDateTime,
+  formatMoney,
+  formatPeriod,
+  formatWaitingTime,
+  greeting,
+  initials,
+  pluralise,
+} from '@/utils/format'
 
 /** Intl separates the currency code from the number with a non-breaking space. */
 const NBSP = String.fromCharCode(160)
@@ -57,5 +66,24 @@ describe('initials', () => {
     expect(initials('Layla Hassan')).toBe('LH')
     expect(initials('Nour El-Sayed Ali')).toBe('NA')
     expect(initials('Cher')).toBe('C')
+  })
+})
+
+describe('formatWaitingTime', () => {
+  const now = new Date('2026-06-15T12:00:00Z')
+
+  it('counts whole days since the moment', () => {
+    expect(formatWaitingTime('2026-06-15T08:00:00Z', now)).toBe('today')
+    expect(formatWaitingTime('2026-06-14T11:00:00Z', now)).toBe('1 day')
+    expect(formatWaitingTime('2026-05-01T12:00:00Z', now)).toBe('45 days')
+  })
+})
+
+describe('greeting', () => {
+  it('follows the time of day in the business timezone', () => {
+    // Cairo is UTC+3 in summer.
+    expect(greeting('Africa/Cairo', new Date('2026-06-15T06:00:00Z'))).toBe('Good morning')
+    expect(greeting('Africa/Cairo', new Date('2026-06-15T11:00:00Z'))).toBe('Good afternoon')
+    expect(greeting('Africa/Cairo', new Date('2026-06-15T16:00:00Z'))).toBe('Good evening')
   })
 })

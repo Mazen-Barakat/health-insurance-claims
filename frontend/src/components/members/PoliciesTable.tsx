@@ -23,7 +23,7 @@ export function PoliciesTable({ policies }: PoliciesTableProps) {
     <table className="w-full text-left text-sm">
       <caption className="sr-only">Policies with coverage period, annual limit and benefit usage</caption>
       <thead>
-        <tr className="border-b border-ink-200 bg-ink-50 text-xs font-semibold uppercase tracking-wide text-ink-500">
+        <tr className="border-b border-ink-200 bg-ink-50 text-xs font-semibold text-ink-500">
           <th scope="col" className="py-3 pl-5 pr-3 lg:pl-6">
             Policy
           </th>

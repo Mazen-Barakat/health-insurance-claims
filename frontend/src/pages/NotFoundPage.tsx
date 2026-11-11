@@ -18,7 +18,7 @@ export function NotFoundPage() {
         icon={<Compass className="h-5 w-5" aria-hidden="true" />}
         imageUrl={IMAGES.corridor}
         title="Page not found"
-        description="The page you are looking for does not exist or has moved. Use the navigation, or return to the dashboard."
+        description="This page doesn't exist. It may have moved, or the link may have a typo."
         action={
           <Link to="/" className={buttonClasses('primary')}>
             Back to dashboard
