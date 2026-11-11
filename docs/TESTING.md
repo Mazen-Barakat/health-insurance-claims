@@ -49,4 +49,7 @@ Backend tests use a separate `claims_test` MySQL database (created by `docker/my
 | Amount exactly equal to the remaining benefit | Approved | `ClaimReviewTest::test_a_claim_exactly_equal_to_the_remaining_benefit_is_approved` |
 | Missing fields, empty strings | Clear errors | `ClaimSubmissionTest::test_all_fields_are_required`, `…_empty_and_blank_strings_count_as_missing` |
 | Member with no covering policy | Cannot claim for that date | `ClaimSubmissionTest::test_a_member_without_any_policy_cannot_submit_a_claim`, `…_whose_only_policy_has_expired_…` |
+| Same member, provider, date and amount as an existing claim | Warned, still allowed | `PossibleDuplicateClaimsTest` |
+| Too many requests from one client | 429 with `Retry-After`, per client | `RateLimitingTest` |
+| Every decision is logged once, refusals as warnings | One JSON entry per outcome | `DecisionLoggingTest`, `ChannelDecisionLogTest` |
 | The brief's example flow, end to end | 10,000, then 4,000 | `ClaimReviewTest::test_the_example_flow_from_the_brief` |
