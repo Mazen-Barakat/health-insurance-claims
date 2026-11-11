@@ -39,6 +39,7 @@ Every error uses one envelope:
 | 422 | `treatment_date_in_future` | The treatment date is after today (business timezone) |
 | 422 | `treatment_not_covered` | No policy of the member covers the treatment date |
 | 422 | `insufficient_benefit` | The amount exceeds the policy's remaining benefit at approval time |
+| 429 | `too_many_requests` | More than the allowed requests per minute from one client (300 reads, 60 writes by default). The `Retry-After` header says how many seconds to wait |
 | 500 | `server_error` | Unexpected failure; no internals are exposed unless debug mode is on |
 
 ---
