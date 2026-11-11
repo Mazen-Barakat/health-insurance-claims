@@ -135,11 +135,23 @@ COMMIT
 - The approved total is read with a **locking read**. Under MySQL's default REPEATABLE READ isolation, a plain `SELECT` would answer from the transaction's snapshot, which can predate an approval that committed while this transaction was waiting for the lock. A locking read always sees the latest committed rows.
 - Locks are always taken in the same order (policy, then claim) by both actions, so two reviews cannot deadlock each other. Laravel's transaction retry handles any deadlock that occurs anyway.
 
+The diagram follows two reviewers approving claims on the same policy at the same moment. The amounts are illustrative: a 10,000 limit with 4,000 already approved. Reviewer A's 3,000 claim fits. Reviewer B waits for the lock, then sees A's committed approval (7,000 used), and is refused because 4,000 exceeds the 3,000 left.
+
+[![Two simultaneous approvals on one policy: B waits on the policy row lock, then sees A's committed total and is refused](docs/diagrams/approval-locking.png)](docs/diagrams/approval-locking.html)
+
 `tests/Feature/ConcurrentReviewTest.php` proves this with **separate PHP processes**, each holding its own MySQL connection and acting at the same instant. For example, ten reviewers approving ten 3,000 claims against a 10,000 limit end with exactly three approved. With the locks removed, the same test approves all ten (30,000), so the test catches the race it is meant to prevent.
 
 ---
 
 ## 4. Architecture
+
+### System overview
+
+A request travels from the browser through the Vite dev server (which proxies `/api`) and Nginx into the Laravel container. There it passes through the four layers described below, down to MySQL.
+
+[![System architecture: browser, React SPA, Vite proxy, Nginx, then the Laravel HTTP, use-case, domain and repository layers, and MySQL](docs/diagrams/system-architecture.png)](docs/diagrams/system-architecture.html)
+
+> The images link to interactive versions in [`docs/diagrams/`](docs/diagrams/). GitHub shows HTML files as source code, so download one and open it in a browser to explore it: click a component for its source files, switch to dark mode, or export SVG or PNG. Each diagram is generated with [Archify](https://github.com/tt-a1i/archify) from a JSON source in [`docs/diagrams/source/`](docs/diagrams/source/). Every component cites the code it represents at commit `78524d3`, and those citations were checked automatically.
 
 ### Backend: layered ("clean") architecture
 
@@ -177,9 +189,7 @@ backend/app/
 
 ### Database
 
-```text
-members 1──* policies 1──* claims *──1 healthcare_providers
-```
+[![Database schema: members, policies, claims and healthcare_providers with every column, key and relationship](docs/diagrams/database-erd.png)](docs/diagrams/database-erd.html)
 
 | Table | Key columns | Notes |
 | --- | --- | --- |
@@ -322,6 +332,8 @@ This project was built with the help of an AI coding assistant (Claude Code, by 
 - **Every page was screenshotted** at desktop and tablet widths and reviewed, which led to layout fixes such as table columns that did not fit a tablet screen.
 - **The brief's example flow was driven through the real UI in a browser** (with Playwright) on a fresh `git clone` started with `docker-compose up --build`. The test checked form validation, the remaining-benefit warning, approval, the blocked approval and its explanation, rejection with a reason, and the URL-based filters. The stack was then restarted to confirm that data and decisions persist.
 - **A safety issue was caught during review.** The first test configuration would have run against the application database, because container environment variables override PHPUnit's. It was fixed, and a guard was added so tests refuse to run against any non-test database.
+
+- **The diagrams were generated from cited source code.** The architecture, ERD and locking-sequence diagrams were built with the Archify skill. Every component cites the files and lines it represents, and Archify verified those citations against the commit before rendering. Each diagram was also reviewed visually, which led to two fixes: a legend entry that described a rollback as "async", and a policy-lock arrow labelled "security".
 
 The design decisions described above (computed rather than stored benefit, policy-row locking with locking reads, `DECIMAL` money handled as strings, the layered structure) were reviewed and are understood by the author.
 

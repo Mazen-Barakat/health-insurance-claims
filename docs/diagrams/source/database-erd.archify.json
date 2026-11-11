@@ -1,0 +1,292 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Claims database schema (MySQL 8)",
+    "locale": "en",
+    "output": ".archify/erd-claims-schema-20261111-103055/database-erd.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Mazen-Barakat/health-insurance-claims.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "78524d3580b840555684f547df182d450fc689ee"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 96,
+    "gapY": 40
+  },
+  "entities": [
+    {
+      "id": "members",
+      "label": "members",
+      "tag": "coverage",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "key": "pk"
+        },
+        {
+          "name": "member_number",
+          "type": "varchar(20)",
+          "key": "uk"
+        },
+        {
+          "name": "full_name",
+          "type": "varchar(150)"
+        },
+        {
+          "name": "date_of_birth",
+          "type": "date"
+        },
+        {
+          "name": "email",
+          "type": "varchar(255) null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp null"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp null"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamp null"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/database/migrations/2026_01_01_000001_create_members_table.php",
+          "line": 17,
+          "end_line": 28,
+          "label": "members table"
+        }
+      ]
+    },
+    {
+      "id": "policies",
+      "label": "policies",
+      "tag": "coverage",
+      "row": 0,
+      "col": 1,
+      "width": 250,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "key": "pk"
+        },
+        {
+          "name": "member_id",
+          "type": "bigint unsigned",
+          "key": "fk",
+          "references": "members.id"
+        },
+        {
+          "name": "policy_number",
+          "type": "varchar(30)",
+          "key": "uk"
+        },
+        {
+          "name": "coverage_start",
+          "type": "date"
+        },
+        {
+          "name": "coverage_end",
+          "type": "date"
+        },
+        {
+          "name": "annual_limit",
+          "type": "decimal(12,2)"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp null"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp null"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamp null"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/database/migrations/2026_01_01_000002_create_policies_table.php",
+          "line": 21,
+          "end_line": 39,
+          "label": "policies table + CHECKs"
+        }
+      ]
+    },
+    {
+      "id": "claims",
+      "label": "claims",
+      "tag": "claims",
+      "row": 0,
+      "col": 2,
+      "width": 310,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "key": "pk"
+        },
+        {
+          "name": "policy_id",
+          "type": "bigint unsigned",
+          "key": "fk",
+          "references": "policies.id"
+        },
+        {
+          "name": "healthcare_provider_id",
+          "type": "bigint unsigned",
+          "key": "fk",
+          "references": "healthcare_providers.id"
+        },
+        {
+          "name": "treatment_date",
+          "type": "date"
+        },
+        {
+          "name": "amount",
+          "type": "decimal(12,2)"
+        },
+        {
+          "name": "status",
+          "type": "enum(pending,approved,rejected)"
+        },
+        {
+          "name": "rejection_reason",
+          "type": "text null"
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamp null"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp null"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp null"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/database/migrations/2026_01_01_000004_create_claims_table.php",
+          "line": 22,
+          "end_line": 47,
+          "label": "claims table + CHECKs"
+        }
+      ]
+    },
+    {
+      "id": "healthcare_providers",
+      "label": "healthcare_providers",
+      "tag": "reference",
+      "row": 0,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "varchar(255)",
+          "key": "uk"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp null"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp null"
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamp null"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/database/migrations/2026_01_01_000003_create_healthcare_providers_table.php",
+          "line": 17,
+          "end_line": 22,
+          "label": "providers table"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "policy_member",
+      "from": "policies",
+      "to": "members",
+      "label": "covers",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one"
+    },
+    {
+      "id": "claim_policy",
+      "from": "claims",
+      "to": "policies",
+      "label": "draws on",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one"
+    },
+    {
+      "id": "claim_provider",
+      "from": "claims",
+      "to": "healthcare_providers",
+      "label": "treated by",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Keys and indexes",
+      "items": [
+        "Foreign keys are RESTRICT on delete: a member, policy or provider with claims cannot disappear.",
+        "policies is also unique on (member_id, coverage_start): one policy per member per period.",
+        "claims is indexed on (policy_id, status) for the approved total and on (status, created_at) for the list."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Rules the database enforces",
+      "items": [
+        "CHECK amount > 0, and annual_limit > 0 with coverage_end >= coverage_start.",
+        "CHECK a rejection_reason exists exactly when status = rejected.",
+        "CHECK reviewed_at is set exactly when the claim is no longer pending."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Normalisation",
+      "items": [
+        "A claim reaches its member through its policy, so claims holds no member_id.",
+        "Remaining benefit is annual_limit minus approved claims and is never stored.",
+        "Claims have no deleted_at: financial records are never removed."
+      ]
+    }
+  ]
+}
