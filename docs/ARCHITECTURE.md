@@ -81,7 +81,7 @@ Base URL `http://localhost:8080/api/v1`. The full reference with request rules a
 
 ## Frontend
 
-React 19, TypeScript and Vite, with Tailwind CSS, TanStack Query, React Router, React Hook Form with Zod, Lucide icons and sonner toasts.
+React 19, TypeScript and Vite, with Tailwind CSS, TanStack Query, React Router, React Hook Form with Zod, Lucide icons and sonner toasts. The folder structure and coding conventions are in [frontend/README.md](../frontend/README.md).
 
 - **Design tokens.** Colours come from semantic scales in `tailwind.config.ts` (`ink`, `brand`, `success`, `warning`, `danger`); components never use raw palette classes. Text colour pairs meet WCAG AA contrast. The UI font is Plus Jakarta Sans, with tabular figures for amounts and dates.
 - **Server state** lives in TanStack Query. After a decision, claims, members and the dashboard refresh, and data refetches when the window regains focus so a reviewer sees colleagues' decisions.
