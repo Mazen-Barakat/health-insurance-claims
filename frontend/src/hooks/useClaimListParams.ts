@@ -25,8 +25,10 @@ function positiveInt(value: string | null, fallback: number): number {
 export function useClaimListParams() {
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const params = useMemo<Required<Pick<ClaimListParams, 'sort' | 'direction' | 'page' | 'per_page'>> &
-    Pick<ClaimListParams, 'member_number' | 'status'>>(() => {
+  const params = useMemo<
+    Required<Pick<ClaimListParams, 'sort' | 'direction' | 'page' | 'per_page'>> &
+      Pick<ClaimListParams, 'member_number' | 'status'>
+  >(() => {
     const status = searchParams.get('status')
     const sort = searchParams.get('sort')
     const direction = searchParams.get('direction')

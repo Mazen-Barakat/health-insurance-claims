@@ -66,7 +66,10 @@ export function ClaimTimeline({ claim }: { claim: Claim }) {
       {events.map((event, index) => (
         <li key={event.key} className="relative flex gap-4">
           {index < events.length - 1 && (
-            <span className="absolute left-[1.0625rem] top-10 h-[calc(100%-1rem)] w-0.5 bg-slate-200" aria-hidden="true" />
+            <span
+              className="absolute left-[1.0625rem] top-10 h-[calc(100%-1rem)] w-0.5 bg-slate-200"
+              aria-hidden="true"
+            />
           )}
           <span className={cn('relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full', event.tone)}>
             <event.icon className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />

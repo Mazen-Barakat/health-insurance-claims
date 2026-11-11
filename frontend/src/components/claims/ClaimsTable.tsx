@@ -156,7 +156,10 @@ export function ClaimsTable({
                     <p className="tabular text-xs text-slate-500">{claim.member.member_number}</p>
                   </td>
                 )}
-                <td className="hidden max-w-[13rem] truncate px-4 py-4 text-slate-700 lg:table-cell" title={claim.provider.name}>
+                <td
+                  className="hidden max-w-[13rem] truncate px-4 py-4 text-slate-700 lg:table-cell"
+                  title={claim.provider.name}
+                >
                   {claim.provider.name}
                 </td>
                 <td className="tabular whitespace-nowrap px-4 py-4 text-slate-700">

@@ -25,11 +25,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
  * Class names for something that should look like a button, for example a
  * router link. Keeps links and buttons visually identical.
  */
-export function buttonClasses(
-  variant: ButtonVariant = 'primary',
-  size: ButtonSize = 'md',
-  className?: string,
-): string {
+export function buttonClasses(variant: ButtonVariant = 'primary', size: ButtonSize = 'md', className?: string): string {
   return cn(
     'inline-flex select-none items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150',
     'disabled:cursor-not-allowed disabled:opacity-50',

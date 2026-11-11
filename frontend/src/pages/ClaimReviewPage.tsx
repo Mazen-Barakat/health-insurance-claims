@@ -189,7 +189,11 @@ function BenefitCard({ claim }: { claim: ClaimDetail }) {
             </div>
             <div className="rounded-xl bg-surface-muted p-4">
               <dt className="text-slate-500">{review.can_approve ? 'Left if approved' : 'Shortfall'}</dt>
-              <dd className={review.can_approve ? 'mt-1 font-semibold text-slate-900' : 'mt-1 font-semibold text-rose-700'}>
+              <dd
+                className={
+                  review.can_approve ? 'mt-1 font-semibold text-slate-900' : 'mt-1 font-semibold text-rose-700'
+                }
+              >
                 {review.can_approve
                   ? money(subtractAmounts(review.remaining_benefit, claim.amount))
                   : money(subtractAmounts(claim.amount, review.remaining_benefit))}

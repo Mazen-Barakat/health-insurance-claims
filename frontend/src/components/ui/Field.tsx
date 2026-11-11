@@ -85,7 +85,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   return (
     <div className="relative">
       {leading && (
-        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">{leading}</span>
+        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
+          {leading}
+        </span>
       )}
       <input
         ref={ref}
@@ -118,8 +120,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
 /**
  * Multi-line text input.
  */
-export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(
-  function Textarea({ className, rows = 4, ...props }, ref) {
-    return <textarea ref={ref} rows={rows} className={cn(CONTROL_CLASSES, 'resize-y py-2.5', className)} {...props} />
-  },
-)
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea(
+  { className, rows = 4, ...props },
+  ref,
+) {
+  return <textarea ref={ref} rows={rows} className={cn(CONTROL_CLASSES, 'resize-y py-2.5', className)} {...props} />
+})

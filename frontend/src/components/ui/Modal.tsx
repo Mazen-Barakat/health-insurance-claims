@@ -4,7 +4,8 @@ import { X } from 'lucide-react'
 import { cn } from '@/utils/cn'
 
 /** Elements that can receive keyboard focus inside the dialog. */
-const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled])'
+const FOCUSABLE =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled])'
 
 export interface ModalProps {
   /** Whether the dialog is shown. */

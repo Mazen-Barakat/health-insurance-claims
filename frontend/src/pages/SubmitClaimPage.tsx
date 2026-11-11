@@ -47,8 +47,13 @@ export function SubmitClaimPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { money } = useFormatters()
-  const { data: settings, isPending: settingsPending, isError: settingsFailed, error: settingsError, refetch } =
-    useSettings()
+  const {
+    data: settings,
+    isPending: settingsPending,
+    isError: settingsFailed,
+    error: settingsError,
+    refetch,
+  } = useSettings()
   const { data: members, isPending: membersPending } = useMembers()
   const { data: providers } = useProviders()
   const submitClaim = useSubmitClaim()
@@ -83,7 +88,7 @@ export function SubmitClaimPage() {
   // The policy the claim will draw on: the one covering the treatment date,
   // or the current policy while no date has been entered.
   const coveringPolicy = member && treatmentDate ? policyCovering(member.policies, treatmentDate) : undefined
-  const panelPolicy = treatmentDate ? coveringPolicy : member?.current_policy ?? undefined
+  const panelPolicy = treatmentDate ? coveringPolicy : (member?.current_policy ?? undefined)
   const dateOutsideCoverage = Boolean(member && treatmentDate && !errors.treatment_date && !coveringPolicy)
   const standing = panelPolicy && !errors.amount ? amountStanding(amount, panelPolicy.remaining_benefit) : null
 
@@ -251,8 +256,8 @@ export function SubmitClaimPage() {
                   <Alert tone="warning" title="This amount exceeds the remaining benefit">
                     The policy has {money(panelPolicy.remaining_benefit)} left, which is{' '}
                     {money(subtractAmounts(amount, panelPolicy.remaining_benefit))} short. You can still submit the
-                    claim, but it cannot be approved unless enough benefit is available at review time; the reviewer
-                    can reject it with a reason.
+                    claim, but it cannot be approved unless enough benefit is available at review time; the reviewer can
+                    reject it with a reason.
                   </Alert>
                 )}
                 {standing === 'near' && panelPolicy && (
