@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-11-11
+
+First release.
+
+### Added
+
+- **Coverage:** members with coverage dates, annual limit, approved and pending totals, and remaining benefit, which is always derived from approved claims and never stored.
+- **Claim submission:** member, healthcare provider, treatment date and amount. Required fields, positive amounts with at most two decimals, treatment dates within coverage (both boundaries included) and not in the future. New claims are always Pending.
+- **Claim review:** approve or reject pending claims. Approval needs enough remaining benefit and explains the shortfall when there isn't; rejection requires a reason; decisions are final.
+- **Concurrency safety:** approvals and rejections lock the policy row (`SELECT … FOR UPDATE`) and total approved claims with a locking read, so the approved total never exceeds the annual limit, even when claims are reviewed at the same time.
+- **Claims search:** search by member number, filter by status, sort, paginate, and export the filtered list to CSV.
+- **Operations dashboard** with summary figures, quick actions and recent claims.
+- **React UI** with remaining-benefit progress bars, a claim status timeline, loading skeletons, empty states, toasts, and responsive layouts for desktop and tablet.
+- **Docker Compose stack** (MySQL 8, PHP 8.2-FPM, Nginx, Vite) with health checks, automatic migrations and idempotent demo data.
+- **Tests:** 254 backend tests, including a multi-process concurrency suite against MySQL, and 39 frontend unit tests, plus a CI workflow.
