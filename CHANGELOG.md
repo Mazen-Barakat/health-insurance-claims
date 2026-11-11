@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-11-11
+
+### Changed
+
+- README: explicit **Setup and run instructions** (requirements, ports, stop/restart/reset, running the tests), **How to use the application**, **Assumptions** and **Known limitations** sections, linked from the top.
+
 ## [1.1.0] - 2026-11-11
 
 ### Changed
