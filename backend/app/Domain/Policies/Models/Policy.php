@@ -66,13 +66,13 @@ class Policy extends Model
     }
 
     /**
-     * The member this policy covers.
+     * The member this policy covers, including archived members.
      *
      * @return BelongsTo<Member, $this>
      */
     public function member(): BelongsTo
     {
-        return $this->belongsTo(Member::class);
+        return $this->belongsTo(Member::class)->withTrashed();
     }
 
     /**

@@ -3,8 +3,10 @@
 namespace App\Domain\Claims\Models;
 
 use App\Domain\Claims\Enums\ClaimStatus;
+use App\Domain\Claims\Exceptions\ClaimAlreadyDecidedException;
 use App\Domain\Policies\Models\Policy;
 use App\Domain\Providers\Models\HealthcareProvider;
+use Carbon\CarbonInterface;
 use Database\Factories\ClaimFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -12,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use InvalidArgumentException;
 
 /**
  * A request to be reimbursed for treatment the member has already paid for.
@@ -75,23 +78,24 @@ class Claim extends Model
     }
 
     /**
-     * The policy that covered the treatment date.
+     * The policy that covered the treatment date. Archived policies are
+     * included: a claim must always be able to show what it was made against.
      *
      * @return BelongsTo<Policy, $this>
      */
     public function policy(): BelongsTo
     {
-        return $this->belongsTo(Policy::class);
+        return $this->belongsTo(Policy::class)->withTrashed();
     }
 
     /**
-     * The healthcare provider that gave the treatment.
+     * The healthcare provider that gave the treatment, including archived ones.
      *
      * @return BelongsTo<HealthcareProvider, $this>
      */
     public function provider(): BelongsTo
     {
-        return $this->belongsTo(HealthcareProvider::class, 'healthcare_provider_id');
+        return $this->belongsTo(HealthcareProvider::class, 'healthcare_provider_id')->withTrashed();
     }
 
     /**
@@ -122,6 +126,53 @@ class Claim extends Model
     public function isPending(): bool
     {
         return $this->status === ClaimStatus::Pending;
+    }
+
+    /**
+     * Record the decision to approve the claim.
+     *
+     * @throws ClaimAlreadyDecidedException When the claim is not pending.
+     */
+    public function approve(CarbonInterface $at): void
+    {
+        $this->assertPending();
+
+        $this->status = ClaimStatus::Approved;
+        $this->rejection_reason = null;
+        $this->reviewed_at = $at;
+    }
+
+    /**
+     * Record the decision to reject the claim, with the reason given.
+     *
+     * @throws ClaimAlreadyDecidedException When the claim is not pending.
+     * @throws InvalidArgumentException When the reason is blank.
+     */
+    public function reject(string $reason, CarbonInterface $at): void
+    {
+        $this->assertPending();
+
+        $reason = trim($reason);
+
+        if ($reason === '') {
+            throw new InvalidArgumentException('A rejection requires a reason.');
+        }
+
+        $this->status = ClaimStatus::Rejected;
+        $this->rejection_reason = $reason;
+        $this->reviewed_at = $at;
+    }
+
+    /**
+     * Guard for final decisions: only a pending claim may be decided.
+     *
+     * @throws ClaimAlreadyDecidedException When the claim is approved or rejected.
+     */
+    private function assertPending(): void
+    {
+        if (! $this->isPending()) {
+            throw new ClaimAlreadyDecidedException($this->status, $this->reviewed_at);
+        }
     }
 
     /**
