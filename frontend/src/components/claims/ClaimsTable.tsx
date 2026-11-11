@@ -85,7 +85,7 @@ export function ClaimsTable({
       <table className="w-full text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-ink-200 bg-ink-50 text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <tr className="border-b border-ink-200 bg-ink-50 text-xs font-semibold text-ink-500">
             {columns.map((column) => {
               const sortable = column.sort !== undefined && onSortChange !== undefined
               const active = sortable && sort === column.sort
@@ -106,7 +106,7 @@ export function ClaimsTable({
                       type="button"
                       onClick={() => toggleSort(column.sort!)}
                       className={cn(
-                        '-mx-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 uppercase tracking-wide transition-colors hover:text-ink-800',
+                        '-mx-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 transition-colors hover:text-ink-800',
                         active && 'text-brand-700',
                       )}
                     >

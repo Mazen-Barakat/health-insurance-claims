@@ -79,7 +79,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
       </nav>
 
       <div className="m-3 rounded-xl border border-ink-200 bg-ink-50 p-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-500">
+        <div className="flex items-center gap-2 text-xs font-semibold text-ink-500">
           <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
           Business date
         </div>
