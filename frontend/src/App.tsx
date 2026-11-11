@@ -4,6 +4,7 @@ import { MemberDetailPage } from '@/pages/MemberDetailPage'
 import { MembersPage } from '@/pages/MembersPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
+import { SubmitClaimPage } from '@/pages/SubmitClaimPage'
 
 /**
  * Route table. Every page renders inside the application shell.
@@ -19,7 +20,7 @@ export function App() {
         <Route path="members" element={<MembersPage />} />
         <Route path="members/:memberId" element={<MemberDetailPage />} />
         <Route path="claims" element={<PlaceholderPage title="Claims" />} />
-        <Route path="claims/new" element={<PlaceholderPage title="Submit a claim" />} />
+        <Route path="claims/new" element={<SubmitClaimPage />} />
         <Route path="claims/:claimId" element={<PlaceholderPage title="Claim" />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
