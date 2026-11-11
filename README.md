@@ -3,9 +3,9 @@
 A small application that lets an insurance operations team **view member coverage**, **submit reimbursement claims**, and **find, approve or reject** them. It uses a Laravel 12 API, MySQL 8 and a React 19 + TypeScript UI, and runs with a single Docker command.
 
 | | |
-|---|---|
-| **UI** | http://localhost:5173 |
-| **API** | http://localhost:8080/api/v1 |
+| --- | --- |
+| **UI** | <http://localhost:5173> |
+| **API** | <http://localhost:8080/api/v1> |
 | **Backend tests** | 254 tests, 1,059 assertions, including a multi-process concurrency suite |
 | **Frontend tests** | 39 unit tests, plus type check, lint, format and production build |
 
@@ -35,12 +35,12 @@ cd health-insurance-claims
 docker-compose up --build
 ```
 
-On the first start this builds the images, waits for MySQL to be healthy, runs the migrations, and seeds demo data. The UI is ready when the `frontend` service reports healthy, usually 1–3 minutes on a first build. Then open **http://localhost:5173**.
+On the first start this builds the images, waits for MySQL to be healthy, runs the migrations, and seeds demo data. The UI is ready when the `frontend` service reports healthy, usually 1–3 minutes on a first build. Then open **<http://localhost:5173>**.
 
 No `.env` file is needed: every setting has a default in `docker-compose.yml`. To change ports or credentials, copy `.env.example` to `.env` and edit it.
 
 | Service | Purpose | Port on host | Health check |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `db` | MySQL 8.0, data on the named volume `db_data` | 33060 | `mysqladmin ping` |
 | `backend` | PHP 8.2-FPM running Laravel | (internal) | PHP-FPM accepting connections |
 | `nginx` | Web server in front of PHP-FPM | 8080 | `GET /up` |
@@ -67,7 +67,7 @@ All amounts are in **EGP**. "Today" is the business date in **Africa/Cairo**, sh
 ### Pages
 
 | Page | What you can do |
-|---|---|
+| --- | --- |
 | **Dashboard** | See how many claims are waiting, totals by status, and the latest submissions. Every figure links to the list behind it. |
 | **Members** | See every member's coverage period, annual limit and remaining benefit (with a usage bar). Search by name or member number. |
 | **Member detail** | See current coverage, every policy the member has held, and their full claims history. Start a claim for this member. |
@@ -89,7 +89,7 @@ Member **MBR-100001 (Layla Hassan)** has an untouched annual limit of 10,000, fo
 ### Demo data
 
 | Member | Annual limit (this year) | Scenario |
-|---|---|---|
+| --- | --- | --- |
 | MBR-100001 Layla Hassan | 10,000 | No claims: ready for the walkthrough |
 | MBR-100002 Omar Farouk | 25,000 | Mixed history, plus a previous year's policy |
 | MBR-100003 Nour El-Sayed | 50,000 | Several large pending claims |
@@ -105,7 +105,7 @@ Policies cover the calendar year in which the database was seeded (plus the prev
 ## 3. How the business rules are enforced
 
 | Rule from the brief | Where it is enforced |
-|---|---|
+| --- | --- |
 | Required information present | `SubmitClaimRequest` / `RejectClaimRequest` (blank strings count as missing); mirrored in the UI's Zod schema |
 | Amount positive, at most two decimals | `MonetaryAmount` rule validates the **text** (`100.005` is refused, not rounded); `CHECK (amount > 0)`; `DECIMAL(12,2)` column |
 | Treatment within coverage, both boundaries included | `SubmitClaim` resolves the member's policy covering the date (`coverage_start <= date <= coverage_end`); no covering policy → 422 `treatment_not_covered` |
@@ -121,7 +121,7 @@ Policies cover the calendar year in which the database was seeded (plus the prev
 
 `ApproveClaim` (and `RejectClaim`) run in one database transaction:
 
-```
+```text
 BEGIN
   SELECT … FROM policies WHERE id = :policy FOR UPDATE   -- one mutex per benefit pool
   SELECT … FROM claims   WHERE id = :claim  FOR UPDATE   -- re-read the status
@@ -143,7 +143,7 @@ COMMIT
 
 ### Backend: layered ("clean") architecture
 
-```
+```text
 backend/app/
 ├── Domain/                 Business concepts; no HTTP and no framework services
 │   ├── Claims/             Claim model, ClaimStatus, ApprovalPolicy, domain exceptions, repository contract
@@ -177,12 +177,12 @@ backend/app/
 
 ### Database
 
-```
+```text
 members 1──* policies 1──* claims *──1 healthcare_providers
 ```
 
 | Table | Key columns | Notes |
-|---|---|---|
+| --- | --- | --- |
 | `members` | `member_number` (unique), `full_name`, `date_of_birth`, `email` | Soft deletes |
 | `policies` | `member_id`, `policy_number` (unique), `coverage_start`, `coverage_end`, `annual_limit DECIMAL(12,2)` | Unique (`member_id`, `coverage_start`); CHECK `end >= start`, `limit > 0`; soft deletes |
 | `healthcare_providers` | `name` (unique, case-insensitive collation) | Soft deletes |
@@ -198,7 +198,7 @@ members 1──* policies 1──* claims *──1 healthcare_providers
 Base URL `http://localhost:8080/api/v1`. The full reference with examples is in **[docs/API.md](docs/API.md)**.
 
 | Method | Path | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | GET | `/members` · `/members/{id}` | Coverage and remaining benefit |
 | GET | `/providers` | Known providers (form suggestions) |
 | GET | `/claims` | Search (`member_number`), filter (`status`), sort, paginate |
@@ -214,7 +214,7 @@ Every error has the same shape: `{ "message", "code", "errors"?, "details"? }`.
 
 React 19 + TypeScript + Vite, Tailwind CSS (custom healthcare palette), TanStack Query, React Router, React Hook Form + Zod, Lucide icons and sonner toasts.
 
-```
+```text
 frontend/src/
 ├── api/          Axios client (errors normalised into ApiError), endpoint functions, query keys
 ├── components/
@@ -264,7 +264,7 @@ Backend tests run against a separate **`claims_test`** MySQL database, created b
 ### Edge cases from the brief
 
 | Edge case | Expected | Test |
-|---|---|---|
+| --- | --- | --- |
 | Two reviewers approve at the same time, exceeding the limit | Only what fits is approved | `ConcurrentReviewTest::test_simultaneous_approvals_never_exceed_the_annual_limit` |
 | Multiple approvals in rapid succession | Stop at the limit | `ClaimReviewTest::test_approvals_made_in_rapid_succession_stop_at_the_limit`, `ConcurrentReviewTest` |
 | Same claim approved simultaneously | Benefit reduced once | `ConcurrentReviewTest::test_approving_the_same_claim_simultaneously_reduces_the_benefit_exactly_once` |

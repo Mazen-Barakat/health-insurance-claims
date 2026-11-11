@@ -7,7 +7,7 @@ Requests and responses are JSON. Send `Accept: application/json`.
 ## Conventions
 
 | Type | Format | Example |
-|---|---|---|
+| --- | --- | --- |
 | Money | String with exactly two decimals, never a JSON number | `"1250.50"` |
 | Calendar day | `YYYY-MM-DD` | `"2026-03-10"` |
 | Timestamp | ISO 8601, UTC | `"2026-03-12T08:30:00Z"` |
@@ -31,7 +31,7 @@ Every error uses one envelope:
 `errors` and `details` are present only when relevant.
 
 | Status | `code` | When |
-|---|---|---|
+| --- | --- | --- |
 | 404 | `not_found` | Unknown route, member or claim |
 | 405 | `method_not_allowed` | Wrong HTTP method (claims cannot be updated or deleted) |
 | 409 | `claim_already_decided` | Approving or rejecting a claim that is already approved or rejected |
@@ -81,7 +81,7 @@ Business settings the client needs to present data consistently.
 All members ordered by member number, with coverage.
 
 | Query | Description |
-|---|---|
+| --- | --- |
 | `search` | Optional. Matches part of the name or member number. |
 
 ### `GET /members/{id}`
@@ -132,7 +132,7 @@ Known providers, alphabetically: `{ "data": [ { "id": 1, "name": "Cairo Medical 
 Find claims. Results are paginated.
 
 | Query | Values | Default |
-|---|---|---|
+| --- | --- | --- |
 | `member_number` | Text contained in the member number, case-insensitive. Wildcards are matched literally. | — |
 | `member_id` | Exact member id | — |
 | `status` | `pending`, `approved`, `rejected` | all |
@@ -165,7 +165,7 @@ Submit a claim. It is always created as `pending`, and any `status` sent by the 
 ```
 
 | Field | Rules |
-|---|---|
+| --- | --- |
 | `member_id` | Required; an existing member |
 | `provider_name` | Required; 2–255 characters. Reuses an existing provider when the name matches, ignoring case and spacing. |
 | `treatment_date` | Required; `YYYY-MM-DD`; not after today; inside one of the member's coverage periods (both boundary days included) |
