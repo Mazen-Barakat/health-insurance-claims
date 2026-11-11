@@ -2,6 +2,7 @@
 
 use App\Presentation\Http\Controllers\Api\ClaimController;
 use App\Presentation\Http\Controllers\Api\ClaimReviewController;
+use App\Presentation\Http\Controllers\Api\DashboardController;
 use App\Presentation\Http\Controllers\Api\HealthcareProviderController;
 use App\Presentation\Http\Controllers\Api\MemberController;
 use Illuminate\Support\Facades\Route;
@@ -17,7 +18,9 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::prefix('v1')->group(function (): void {
-    Route::get('/ping', fn () => response()->json(['message' => 'pong']));
+    // Overview
+    Route::get('/settings', [DashboardController::class, 'settings']);
+    Route::get('/dashboard/stats', [DashboardController::class, 'stats']);
 
     // Coverage
     Route::get('/members', [MemberController::class, 'index']);
@@ -27,7 +30,9 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/providers', [HealthcareProviderController::class, 'index']);
 
     // Claims
+    Route::get('/claims', [ClaimController::class, 'index']);
     Route::post('/claims', [ClaimController::class, 'store']);
+    Route::get('/claims/export', [ClaimController::class, 'export']);
     Route::get('/claims/{claim}', [ClaimController::class, 'show'])->whereNumber('claim');
 
     // Review decisions (final)
