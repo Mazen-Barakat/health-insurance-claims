@@ -6,7 +6,9 @@ use App\Application\Actions\SubmitClaim;
 use App\Application\Contracts\BusinessCalendar;
 use App\Application\Services\ClaimReviewService;
 use App\Application\Services\ClaimSearchService;
+use App\Application\Services\DuplicateClaimFinder;
 use App\Presentation\Http\Controllers\Controller;
+use App\Presentation\Http\Requests\CheckDuplicateClaimRequest;
 use App\Presentation\Http\Requests\ListClaimsRequest;
 use App\Presentation\Http\Requests\SubmitClaimRequest;
 use App\Presentation\Http\Resources\ClaimResource;
@@ -51,6 +53,16 @@ class ClaimController extends Controller
 
             fclose($output);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Existing claims that look like the one about to be submitted (same
+     * member, provider, treatment date and amount). Informational only:
+     * submitting is still allowed.
+     */
+    public function possibleDuplicates(CheckDuplicateClaimRequest $request, DuplicateClaimFinder $duplicates): AnonymousResourceCollection
+    {
+        return ClaimResource::collection($duplicates->forSubmission($request->toData()));
     }
 
     /**

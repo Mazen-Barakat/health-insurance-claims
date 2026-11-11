@@ -33,6 +33,7 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/claims', [ClaimController::class, 'index']);
     Route::post('/claims', [ClaimController::class, 'store']);
     Route::get('/claims/export', [ClaimController::class, 'export']);
+    Route::get('/claims/possible-duplicates', [ClaimController::class, 'possibleDuplicates']);
     Route::get('/claims/{claim}', [ClaimController::class, 'show'])->whereNumber('claim');
 
     // Review decisions (final)

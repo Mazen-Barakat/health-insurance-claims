@@ -78,4 +78,21 @@ interface ClaimRepository
      * Claim counts and amount totals per status.
      */
     public function statistics(): ClaimStatistics;
+
+    /**
+     * Existing claims that look like the same claim: same member, same
+     * provider (name compared without regard to case or spacing), same
+     * treatment date and same amount. Newest first.
+     *
+     * @param  int|null  $excludeClaimId  A claim to leave out, e.g. the one being viewed.
+     * @return Collection<int, Claim>
+     */
+    public function findPossibleDuplicates(
+        int $memberId,
+        string $providerName,
+        CarbonInterface $treatmentDate,
+        Money $amount,
+        ?int $excludeClaimId = null,
+        int $limit = 5,
+    ): Collection;
 }
