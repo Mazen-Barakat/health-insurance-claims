@@ -5,11 +5,10 @@
 @layer base {
   html {
     @apply h-full scroll-smooth antialiased;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
   body {
-    @apply h-full bg-surface-muted font-sans text-slate-700;
+    @apply h-full bg-surface-muted font-sans text-ink-700;
   }
 
   #root {
@@ -30,7 +29,7 @@
 @layer components {
   /* Shimmer sweep used by loading skeletons. */
   .skeleton {
-    @apply relative overflow-hidden rounded-md bg-slate-200/70;
+    @apply relative overflow-hidden rounded-md bg-ink-200/70;
   }
 
   .skeleton::after {
@@ -44,9 +43,9 @@
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important; /* ds-allow-hardcode: reduced-motion reset */
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important; /* ds-allow-hardcode: reduced-motion reset */
     scroll-behavior: auto !important;
   }
 }

@@ -32,8 +32,8 @@ export function CoverageSummary({ member, policy }: CoverageSummaryProps) {
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
             <UserRound className="h-6 w-6" aria-hidden="true" />
           </span>
-          <p className="mt-4 text-sm font-semibold text-slate-900">Select a member</p>
-          <p className="mt-1 max-w-xs text-sm text-slate-500">
+          <p className="mt-4 text-sm font-semibold text-ink-900">Select a member</p>
+          <p className="mt-1 max-w-xs text-sm text-ink-500">
             Their coverage dates and remaining benefit will appear here, so you can check the claim before submitting.
           </p>
         </CardBody>
@@ -55,8 +55,8 @@ export function CoverageSummary({ member, policy }: CoverageSummaryProps) {
         >
           <MemberAvatar name={member.full_name} seed={member.id} />
           <div className="min-w-0">
-            <p className="truncate font-semibold text-slate-900">{member.full_name}</p>
-            <p className="text-sm text-slate-500">{member.member_number}</p>
+            <p className="truncate font-semibold text-ink-900">{member.full_name}</p>
+            <p className="text-sm text-ink-500">{member.member_number}</p>
           </div>
         </Link>
 
@@ -64,18 +64,18 @@ export function CoverageSummary({ member, policy }: CoverageSummaryProps) {
           <>
             <dl className="grid grid-cols-2 gap-4 text-sm">
               <div className="col-span-2">
-                <dt className="text-slate-500">Coverage period</dt>
-                <dd className="tabular mt-0.5 font-medium text-slate-900">
+                <dt className="text-ink-500">Coverage period</dt>
+                <dd className="tabular mt-0.5 font-medium text-ink-900">
                   {formatPeriod(policy.coverage_start, policy.coverage_end)}
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-500">Annual limit</dt>
-                <dd className="tabular mt-0.5 font-medium text-slate-900">{money(policy.annual_limit)}</dd>
+                <dt className="text-ink-500">Annual limit</dt>
+                <dd className="tabular mt-0.5 font-medium text-ink-900">{money(policy.annual_limit)}</dd>
               </div>
               <div>
-                <dt className="text-slate-500">Pending claims</dt>
-                <dd className="tabular mt-0.5 font-medium text-slate-900">{money(policy.pending_total)}</dd>
+                <dt className="text-ink-500">Pending claims</dt>
+                <dd className="tabular mt-0.5 font-medium text-ink-900">{money(policy.pending_total)}</dd>
               </div>
             </dl>
             <div className="rounded-xl bg-surface-muted p-4">
@@ -83,10 +83,10 @@ export function CoverageSummary({ member, policy }: CoverageSummaryProps) {
             </div>
           </>
         ) : (
-          <div className="flex gap-3 rounded-xl border border-dashed border-slate-200 bg-surface-muted p-4 text-sm text-slate-600">
-            <ShieldOff className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
+          <div className="flex gap-3 rounded-xl border border-dashed border-ink-200 bg-surface-muted p-4 text-sm text-ink-600">
+            <ShieldOff className="h-5 w-5 shrink-0 text-ink-400" aria-hidden="true" />
             <div>
-              <p className="font-medium text-slate-800">No coverage for this date</p>
+              <p className="font-medium text-ink-800">No coverage for this date</p>
               <p className="mt-1">
                 {member.policies.length === 0
                   ? 'This member has no policy, so no claim can be submitted.'

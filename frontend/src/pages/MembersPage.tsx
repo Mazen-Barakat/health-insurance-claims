@@ -49,7 +49,7 @@ export function MembersPage() {
           />
         </div>
         {members && (
-          <p className="text-sm text-slate-500" aria-live="polite">
+          <p className="text-sm text-ink-500" aria-live="polite">
             {pluralise(members.length, 'member')}
             {search && ' found'}
           </p>
@@ -76,8 +76,8 @@ export function MembersPage() {
               title="No members match your search"
               description={
                 <>
-                  Nothing matches <span className="font-semibold text-slate-700">"{search}"</span>. Check the spelling,
-                  or search by member number such as MBR-100001.
+                  Nothing matches <span className="font-semibold text-ink-700">"{search}"</span>. Check the spelling, or
+                  search by member number such as MBR-100001.
                 </>
               }
               action={

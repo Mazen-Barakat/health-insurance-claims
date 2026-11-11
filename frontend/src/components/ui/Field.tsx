@@ -11,11 +11,11 @@ import { cn } from '@/utils/cn'
 
 /** Shared look of text inputs, selects and text areas. */
 const CONTROL_CLASSES = cn(
-  'block w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 shadow-sm',
-  'placeholder:text-slate-400 transition-colors duration-150',
-  'hover:border-slate-400 focus:border-brand-500 focus:outline-none focus:ring-0 focus:shadow-focus',
-  'disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500',
-  'aria-[invalid=true]:border-rose-400 aria-[invalid=true]:focus:border-rose-500',
+  'block w-full rounded-lg border border-ink-300 bg-surface px-3.5 text-sm text-ink-900 shadow-sm',
+  'placeholder:text-ink-400 transition-colors duration-150',
+  'hover:border-ink-400 focus:border-brand-500 focus:outline-none focus:ring-0 focus:shadow-focus',
+  'disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500',
+  'aria-[invalid=true]:border-danger-400 aria-[invalid=true]:focus:border-danger-500',
 )
 
 export interface FieldProps {
@@ -43,23 +43,23 @@ export interface FieldProps {
 export function Field({ htmlFor, label, required = false, hint, error, className, children }: FieldProps) {
   return (
     <div className={cn('space-y-1.5', className)}>
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-800">
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-ink-800">
         {label}
         {required && (
-          <span className="ml-0.5 text-rose-600" aria-hidden="true">
+          <span className="ml-0.5 text-danger-600" aria-hidden="true">
             *
           </span>
         )}
       </label>
       {children}
       {error ? (
-        <p id={fieldDescriptionId(htmlFor)} role="alert" className="flex items-start gap-1.5 text-sm text-rose-600">
+        <p id={fieldDescriptionId(htmlFor)} role="alert" className="flex items-start gap-1.5 text-sm text-danger-600">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           {error}
         </p>
       ) : (
         hint && (
-          <p id={fieldDescriptionId(htmlFor)} className="text-sm text-slate-500">
+          <p id={fieldDescriptionId(htmlFor)} className="text-sm text-ink-500">
             {hint}
           </p>
         )
@@ -85,9 +85,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   return (
     <div className="relative">
       {leading && (
-        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
-          {leading}
-        </span>
+        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ink-400">{leading}</span>
       )}
       <input
         ref={ref}
@@ -95,7 +93,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         {...props}
       />
       {trailing && (
-        <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-slate-400">
+        <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-ink-400">
           {trailing}
         </span>
       )}

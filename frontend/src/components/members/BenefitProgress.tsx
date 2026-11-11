@@ -36,13 +36,13 @@ export function BenefitProgress({ policy, variant = 'compact', className }: Bene
       <div className={className}>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <div>
-            <p className="text-sm font-medium text-slate-500">Remaining benefit</p>
-            <p className="tabular mt-1 text-3xl font-bold tracking-tight text-slate-900">
+            <p className="text-sm font-medium text-ink-500">Remaining benefit</p>
+            <p className="tabular mt-1 text-3xl font-bold tracking-tight text-ink-900">
               {money(policy.remaining_benefit)}
             </p>
           </div>
-          <p className="tabular text-sm text-slate-500">
-            <span className="font-semibold text-slate-700">{used}%</span> of {money(policy.annual_limit)} used
+          <p className="tabular text-sm text-ink-500">
+            <span className="font-semibold text-ink-700">{used}%</span> of {money(policy.annual_limit)} used
           </p>
         </div>
         <ProgressBar
@@ -59,8 +59,8 @@ export function BenefitProgress({ policy, variant = 'compact', className }: Bene
   return (
     <div className={cn('space-y-2', className)}>
       <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="text-slate-500">Remaining</span>
-        <span className="tabular font-semibold text-slate-900">{money(policy.remaining_benefit)}</span>
+        <span className="text-ink-500">Remaining</span>
+        <span className="tabular font-semibold text-ink-900">{money(policy.remaining_benefit)}</span>
       </div>
       <ProgressBar
         size="sm"
@@ -69,7 +69,7 @@ export function BenefitProgress({ policy, variant = 'compact', className }: Bene
         label="Annual limit used"
         valueText={valueText}
       />
-      <p className="tabular text-xs text-slate-500">
+      <p className="tabular text-xs text-ink-500">
         {used}% of {money(policy.annual_limit)} used
       </p>
     </div>

@@ -92,7 +92,7 @@ export function RejectClaimModal({
       title={`Reject claim ${reference}`}
       description="The member will not be reimbursed for this claim. This decision is final and cannot be changed later."
       icon={
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-danger-50 text-danger-600">
           <XCircle className="h-6 w-6" aria-hidden="true" />
         </span>
       }
@@ -131,14 +131,14 @@ export function RejectClaimModal({
           />
         </Field>
         <div>
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-500">Common reasons</p>
+          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-ink-500">Common reasons</p>
           <div className="flex flex-wrap gap-2">
             {suggestions.map((reason) => (
               <button
                 key={reason}
                 type="button"
                 onClick={() => setValue('reason', reason, { shouldValidate: true })}
-                className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-medium text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                className="rounded-full border border-ink-200 bg-surface px-3 py-1.5 text-left text-xs font-medium text-ink-600 transition-colors hover:border-danger-200 hover:bg-danger-50 hover:text-danger-700"
               >
                 {reason}
               </button>

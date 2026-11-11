@@ -39,7 +39,7 @@ export function ClaimTimeline({ claim }: { claim: Claim }) {
       description: 'Deducted from the remaining benefit. This decision is final.',
       at: claim.reviewed_at,
       icon: CheckCircle2,
-      tone: 'bg-emerald-600 text-white',
+      tone: 'bg-success-600 text-white',
     })
   } else if (claim.status === 'rejected') {
     events.push({
@@ -48,7 +48,7 @@ export function ClaimTimeline({ claim }: { claim: Claim }) {
       description: claim.rejection_reason ?? '',
       at: claim.reviewed_at,
       icon: XCircle,
-      tone: 'bg-rose-600 text-white',
+      tone: 'bg-danger-600 text-white',
     })
   } else {
     events.push({
@@ -57,7 +57,7 @@ export function ClaimTimeline({ claim }: { claim: Claim }) {
       description: 'A reviewer can approve or reject this claim.',
       at: null,
       icon: Clock,
-      tone: 'bg-white text-amber-600 ring-2 ring-amber-300',
+      tone: 'bg-surface text-warning-600 ring-2 ring-warning-300',
     })
   }
 
@@ -67,7 +67,7 @@ export function ClaimTimeline({ claim }: { claim: Claim }) {
         <li key={event.key} className="relative flex gap-4">
           {index < events.length - 1 && (
             <span
-              className="absolute left-[1.0625rem] top-10 h-[calc(100%-1rem)] w-0.5 bg-slate-200"
+              className="absolute left-[1.0625rem] top-10 h-[calc(100%-1rem)] w-0.5 bg-ink-200"
               aria-hidden="true"
             />
           )}
@@ -75,19 +75,20 @@ export function ClaimTimeline({ claim }: { claim: Claim }) {
             <event.icon className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
           </span>
           <div className="min-w-0 pt-1">
-            <p className="text-sm font-semibold text-slate-900">{event.title}</p>
+            <p className="text-sm font-semibold text-ink-900">{event.title}</p>
             {event.at ? (
-              <time dateTime={event.at} className="tabular block text-xs text-slate-500">
+              <time dateTime={event.at} className="tabular block text-xs text-ink-500">
                 {dateTime(event.at)} ({timezone.replace('_', ' ')})
               </time>
             ) : (
-              <p className="text-xs text-slate-500">Not yet decided</p>
+              <p className="text-xs text-ink-500">Not yet decided</p>
             )}
             {event.description && (
               <p
                 className={cn(
-                  'mt-1.5 text-sm text-slate-600',
-                  event.key === 'rejected' && 'rounded-lg border border-rose-100 bg-rose-50/60 px-3 py-2 text-rose-900',
+                  'mt-1.5 text-sm text-ink-600',
+                  event.key === 'rejected' &&
+                    'rounded-lg border border-danger-100 bg-danger-50/60 px-3 py-2 text-danger-900',
                 )}
               >
                 {event.key === 'rejected' && <span className="font-semibold">Reason: </span>}
