@@ -2,23 +2,50 @@
 
 An app for an insurance operations team to **view member coverage**, **submit reimbursement claims**, and **find, approve or reject** them. Laravel 12 API, MySQL 8, React 19 + TypeScript, all in Docker.
 
-## Quick start
+This README covers [setup and run instructions](#setup-and-run-instructions), [how to use the application](#how-to-use-the-application), [assumptions](#assumptions), [known limitations](#known-limitations) and [use of AI tools](#use-of-ai-tools).
 
-You only need Docker (with Compose v2).
+## Setup and run instructions
+
+### Requirements
+
+- Docker with Docker Compose v2. Nothing else is needed on your machine: PHP, Composer, Node and MySQL all run inside the containers.
+- Free ports **5173** (UI), **8080** (API) and **33060** (MySQL). To use other ports, copy `.env.example` to `.env` and change them.
+
+### Setup and run
 
 ```bash
-git clone <repository-url> health-insurance-claims
+git clone https://github.com/Mazen-Barakat/health-insurance-claims.git
 cd health-insurance-claims
 docker-compose up --build
 ```
 
-Open **<http://localhost:5173>** once the `frontend` service is healthy (1 to 3 minutes on the first build). The API is at <http://localhost:8080/api/v1>.
+The first start takes 1 to 3 minutes. It builds the images, creates the database, runs the migrations and loads the demo data automatically; no `.env` file or manual step is needed. When the `frontend` service shows as healthy (`docker-compose ps`), open:
 
-- **Startup:** the first start creates the database, runs migrations and loads demo data. No `.env` file is needed; to change ports or credentials, copy `.env.example` to `.env`.
-- **Persistence:** data is kept on a Docker volume, so claims and decisions survive restarts.
-- **Fresh data:** to reset to the demo data, run `docker-compose down -v && docker-compose up --build`.
+| What | URL |
+| --- | --- |
+| Application | <http://localhost:5173> |
+| API | <http://localhost:8080/api/v1> |
 
-## Using the app
+### Stop, restart and reset
+
+```bash
+docker-compose down                                  # stop; your data is kept
+docker-compose up                                    # start again with the same data
+docker-compose down -v && docker-compose up --build  # wipe everything and reload the demo data
+```
+
+Claims and decisions are stored on a Docker volume, so they survive closing and reopening the application.
+
+### Run the tests
+
+```bash
+docker compose exec backend php artisan test   # backend, including the concurrency tests
+docker compose exec frontend npm test          # frontend
+```
+
+See [Testing](docs/TESTING.md) for the other checks and the test behind each edge case.
+
+## How to use the application
 
 All amounts are in **EGP**. "Today" is the business date in Africa/Cairo, shown in the sidebar.
 
