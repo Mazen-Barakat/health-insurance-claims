@@ -19,13 +19,13 @@ interface TimelineEvent {
  * Decisions are final, so a claim has at most two events.
  */
 export function ClaimTimeline({ claim }: { claim: Claim }) {
-  const { dateTime, timezone } = useFormatters()
+  const { dateTime } = useFormatters()
 
   const events: TimelineEvent[] = [
     {
       key: 'submitted',
       title: 'Submitted',
-      description: 'Claim recorded and waiting for review.',
+      description: 'The claim was recorded.',
       at: claim.submitted_at,
       icon: FilePlus2,
       tone: 'bg-brand-600 text-white',
@@ -36,7 +36,7 @@ export function ClaimTimeline({ claim }: { claim: Claim }) {
     events.push({
       key: 'approved',
       title: 'Approved',
-      description: 'Deducted from the remaining benefit. This decision is final.',
+      description: 'The full amount is paid back and taken off the remaining benefit.',
       at: claim.reviewed_at,
       icon: CheckCircle2,
       tone: 'bg-success-600 text-white',
@@ -45,7 +45,7 @@ export function ClaimTimeline({ claim }: { claim: Claim }) {
     events.push({
       key: 'rejected',
       title: 'Rejected',
-      description: claim.rejection_reason ?? '',
+      description: 'The member is not paid for this claim. The reason is shown in the decision panel.',
       at: claim.reviewed_at,
       icon: XCircle,
       tone: 'bg-danger-600 text-white',
@@ -53,8 +53,8 @@ export function ClaimTimeline({ claim }: { claim: Claim }) {
   } else {
     events.push({
       key: 'pending',
-      title: 'Awaiting decision',
-      description: 'A reviewer can approve or reject this claim.',
+      title: 'Waiting for a decision',
+      description: 'Approve or reject it from the decision panel.',
       at: null,
       icon: Clock,
       tone: 'bg-surface text-warning-600 ring-2 ring-warning-300',
@@ -78,23 +78,12 @@ export function ClaimTimeline({ claim }: { claim: Claim }) {
             <p className="text-sm font-semibold text-ink-900">{event.title}</p>
             {event.at ? (
               <time dateTime={event.at} className="tabular block text-xs text-ink-500">
-                {dateTime(event.at)} ({timezone.replace('_', ' ')})
+                {dateTime(event.at)}
               </time>
             ) : (
               <p className="text-xs text-ink-500">Not yet decided</p>
             )}
-            {event.description && (
-              <p
-                className={cn(
-                  'mt-1.5 text-sm text-ink-600',
-                  event.key === 'rejected' &&
-                    'rounded-lg border border-danger-100 bg-danger-50/60 px-3 py-2 text-danger-900',
-                )}
-              >
-                {event.key === 'rejected' && <span className="font-semibold">Reason: </span>}
-                {event.description}
-              </p>
-            )}
+            <p className="mt-1.5 text-sm text-ink-600">{event.description}</p>
           </div>
         </li>
       ))}
