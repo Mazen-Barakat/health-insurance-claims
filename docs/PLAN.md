@@ -6,19 +6,21 @@ Deliver a small application that lets an insurance operations team view member c
 
 ## 2. Scope
 
-**In scope**
+### In scope
 
 - View coverage: member name, member number, coverage dates, annual limit, remaining benefit.
 - Submit a claim: member, healthcare provider, treatment date, requested amount. New claims are always Pending.
 - Find and review claims: search by member number, filter by status, approve or reject pending claims. Rejection requires a reason.
 - Small supporting additions: operations dashboard, benefit progress bar, claim status timeline, CSV export of the filtered claims list.
 
-**Out of scope** (as stated in the brief): payments, attachments, member registration, user accounts and authentication.
+### Out of scope
+
+As stated in the brief: payments, attachments, member registration, user accounts and authentication.
 
 ## 3. Business rules and how each is enforced
 
 | Rule | Enforcement |
-|---|---|
+| --- | --- |
 | Required fields present; amount positive with at most two decimals | Form Request validation on the API, mirrored by a Zod schema in the UI; `CHECK (amount > 0)` in the database |
 | Treatment date within coverage (inclusive) and not in the future | The server resolves the member's policy covering the treatment date; no covering policy means the claim is refused |
 | Submission allowed regardless of remaining benefit | No benefit check at submission |
@@ -32,7 +34,7 @@ Deliver a small application that lets an insurance operations team view member c
 
 ### Backend (Laravel, layered)
 
-```
+```text
 app/
   Domain/          Models, enums, value objects, repository contracts, domain exceptions
   Application/     Use cases (actions), services, DTOs
@@ -45,7 +47,7 @@ Controllers stay thin and delegate to action classes (`SubmitClaim`, `ApproveCla
 ### Database
 
 | Table | Purpose |
-|---|---|
+| --- | --- |
 | `members` | Insured people, identified by a unique member number |
 | `policies` | Coverage period and annual limit for a member |
 | `healthcare_providers` | Clinics and hospitals referenced by claims |
@@ -56,7 +58,7 @@ All monetary columns are `DECIMAL(12,2)`. Foreign keys are restrictive, and inde
 ### API (`/api/v1`)
 
 | Method | Path | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | GET | `/members`, `/members/{id}` | Coverage and remaining benefit |
 | GET | `/providers` | Provider suggestions for the submission form |
 | POST | `/claims` | Submit a claim |
@@ -104,6 +106,7 @@ Work proceeds on `feature/*` branches merged into `develop`, then released to `m
 
 ## 7. Initial assumptions
 
+- Demo data: at least three fictional members with different benefit limits, each with one policy covering one calendar year (the current year).
 - One currency (EGP) throughout; approved claims are reimbursed in full.
 - "Today" and "future" are evaluated in a single business timezone (Africa/Cairo).
 - A member has at most one policy covering any given date.
