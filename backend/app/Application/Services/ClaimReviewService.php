@@ -10,8 +10,9 @@ use App\Domain\Policies\Contracts\PolicyRepository;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
- * Prepares a claim for a reviewer: adds the benefit position of its policy
- * and explains whether, and why not, approval is available.
+ * Prepares a claim for a reviewer: adds the benefit position of its policy,
+ * explains whether, and why not, approval is available, and lists claims
+ * that may be the same claim entered twice.
  */
 final class ClaimReviewService
 {
@@ -19,11 +20,13 @@ final class ClaimReviewService
      * @param  ClaimRepository  $claims  Source of claims.
      * @param  PolicyRepository  $policies  Source of benefit positions.
      * @param  ApprovalPolicy  $approvalPolicy  The rule deciding whether approval is possible.
+     * @param  DuplicateClaimFinder  $duplicates  Finds claims that may be the same claim entered twice.
      */
     public function __construct(
         private readonly ClaimRepository $claims,
         private readonly PolicyRepository $policies,
         private readonly ApprovalPolicy $approvalPolicy,
+        private readonly DuplicateClaimFinder $duplicates,
     ) {}
 
     /**
@@ -43,6 +46,11 @@ final class ClaimReviewService
     {
         $benefit = $this->policies->benefitSummary($claim->policy);
 
-        return new ClaimReview($claim, $benefit, $this->approvalPolicy->obstacle($claim, $benefit));
+        return new ClaimReview(
+            $claim,
+            $benefit,
+            $this->approvalPolicy->obstacle($claim, $benefit),
+            $this->duplicates->forClaim($claim),
+        );
     }
 }

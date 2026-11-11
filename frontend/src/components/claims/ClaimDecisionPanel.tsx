@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { CheckCircle2, Lock, XCircle } from 'lucide-react'
 import { isApiError } from '@/api/client'
 import { ApproveClaimModal } from '@/components/claims/ApproveClaimModal'
+import { PossibleDuplicatesNotice } from '@/components/claims/PossibleDuplicatesNotice'
 import { RejectClaimModal } from '@/components/claims/RejectClaimModal'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
@@ -121,6 +122,8 @@ export function ClaimDecisionPanel({ claim }: { claim: ClaimDetail }) {
       <CardHeader title="Your decision" description="Approving pays back the full amount. Decisions can't be undone." />
       <CardBody className="space-y-5">
         {benefit}
+
+        <PossibleDuplicatesNotice duplicates={review.possible_duplicates} context="review" />
 
         {refusal && (
           <Alert tone="danger" title="That didn't go through">

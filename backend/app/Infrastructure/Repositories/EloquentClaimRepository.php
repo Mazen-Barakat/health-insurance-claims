@@ -128,6 +128,34 @@ final class EloquentClaimRepository implements ClaimRepository
     }
 
     /**
+     * {@inheritDoc}
+     */
+    public function findPossibleDuplicates(
+        int $memberId,
+        string $providerName,
+        CarbonInterface $treatmentDate,
+        Money $amount,
+        ?int $excludeClaimId = null,
+        int $limit = 5,
+    ): Collection {
+        return Claim::query()
+            ->select('claims.*')
+            ->join('policies', 'policies.id', '=', 'claims.policy_id')
+            ->join('healthcare_providers', 'healthcare_providers.id', '=', 'claims.healthcare_provider_id')
+            ->with(self::RELATIONS)
+            ->where('policies.member_id', $memberId)
+            // The column's case-insensitive collation makes this ignore letter case.
+            ->where('healthcare_providers.name', HealthcareProvider::normaliseName($providerName))
+            ->whereDate('claims.treatment_date', $treatmentDate->toDateString())
+            ->where('claims.amount', $amount->toString())
+            ->when($excludeClaimId !== null, fn (Builder $query) => $query->whereKeyNot($excludeClaimId))
+            ->orderByDesc('claims.created_at')
+            ->orderByDesc('claims.id')
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
      * Claims matching the filters, joined to their member so the list can be
      * searched and ordered by member number, in a deterministic order.
      *

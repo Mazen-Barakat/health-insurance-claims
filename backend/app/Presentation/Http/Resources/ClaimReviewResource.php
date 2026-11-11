@@ -8,8 +8,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * JSON representation of a claim for a reviewer: the claim plus a "review"
- * block stating which decisions are available and, when approval is not,
- * the reason in words and as a stable code.
+ * block stating which decisions are available, why approval is unavailable
+ * (in words and as a stable code), and any possible duplicate claims.
  *
  * @property-read ClaimReview $resource
  */
@@ -36,6 +36,12 @@ class ClaimReviewResource extends JsonResource
                 'approved_total' => $benefit->approvedTotal->toString(),
                 'remaining_benefit' => $benefit->remaining()->toString(),
                 'used_percentage' => $benefit->usedPercentage(),
+                'possible_duplicates' => $review->possibleDuplicates->map(fn ($duplicate): array => [
+                    'id' => $duplicate->id,
+                    'reference' => $duplicate->reference,
+                    'status' => $duplicate->status->value,
+                    'submitted_at' => $duplicate->created_at?->toIso8601ZuluString(),
+                ])->values()->all(),
             ],
         ];
     }

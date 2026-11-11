@@ -24,7 +24,7 @@ final class EloquentHealthcareProviderRepository implements HealthcareProviderRe
      */
     public function findOrCreateByName(string $name): HealthcareProvider
     {
-        $normalised = trim((string) preg_replace('/\s+/u', ' ', $name));
+        $normalised = HealthcareProvider::normaliseName($name);
 
         // The column's case-insensitive collation and unique index make this
         // match "cairo medical center" to "Cairo Medical Center", and
