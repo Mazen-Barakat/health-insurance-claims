@@ -1,35 +1,26 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { Route, Routes } from 'react-router-dom'
+import { AppLayout } from '@/components/layout/AppLayout'
+import { NotFoundPage } from '@/pages/NotFoundPage'
+import { PlaceholderPage } from '@/pages/PlaceholderPage'
 
-function App() {
-  const [count, setCount] = useState(0)
-
+/**
+ * Route table. Every page renders inside the application shell.
+ *
+ * "/claims/new" is declared before "/claims/:claimId" for readability;
+ * React Router ranks static segments above dynamic ones either way.
+ */
+export function App() {
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route index element={<PlaceholderPage title="Dashboard" />} />
+        <Route path="members" element={<PlaceholderPage title="Members" />} />
+        <Route path="members/:memberId" element={<PlaceholderPage title="Member" />} />
+        <Route path="claims" element={<PlaceholderPage title="Claims" />} />
+        <Route path="claims/new" element={<PlaceholderPage title="Submit a claim" />} />
+        <Route path="claims/:claimId" element={<PlaceholderPage title="Claim" />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   )
 }
-
-export default App
