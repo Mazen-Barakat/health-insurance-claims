@@ -1,5 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/AppLayout'
+import { ClaimReviewPage } from '@/pages/ClaimReviewPage'
+import { ClaimsPage } from '@/pages/ClaimsPage'
 import { MemberDetailPage } from '@/pages/MemberDetailPage'
 import { MembersPage } from '@/pages/MembersPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -19,9 +21,9 @@ export function App() {
         <Route index element={<PlaceholderPage title="Dashboard" />} />
         <Route path="members" element={<MembersPage />} />
         <Route path="members/:memberId" element={<MemberDetailPage />} />
-        <Route path="claims" element={<PlaceholderPage title="Claims" />} />
+        <Route path="claims" element={<ClaimsPage />} />
         <Route path="claims/new" element={<SubmitClaimPage />} />
-        <Route path="claims/:claimId" element={<PlaceholderPage title="Claim" />} />
+        <Route path="claims/:claimId" element={<ClaimReviewPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
