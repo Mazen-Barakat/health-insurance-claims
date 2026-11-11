@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Health Insurance Claims System: request path",
+    "locale": "en",
+    "output": ".archify/architecture-claims-system-20261111-103055/system-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Mazen-Barakat/health-insurance-claims.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "78524d3580b840555684f547df182d450fc689ee"
+    }
+  },
+  "components": [
+    {
+      "id": "reviewer",
+      "type": "external",
+      "label": "Operations team",
+      "sublabel": "browser",
+      "icon": "person",
+      "pos": [40, 40],
+      "size": [130, 64]
+    },
+    {
+      "id": "spa",
+      "type": "frontend",
+      "label": "React SPA",
+      "sublabel": "TanStack Query + axios",
+      "pos": [260, 40],
+      "size": [160, 64],
+      "sources": [
+        { "path": "frontend/src/main.tsx", "line": 17, "end_line": 41, "label": "query client + router" },
+        { "path": "frontend/src/api/client.ts", "line": 49, "end_line": 53, "label": "axios baseURL /api/v1" },
+        { "path": "frontend/src/App.tsx", "line": 25, "end_line": 38, "label": "route table" }
+      ]
+    },
+    {
+      "id": "vite",
+      "type": "frontend",
+      "label": "Vite dev server",
+      "sublabel": "frontend :5173",
+      "pos": [530, 40],
+      "size": [150, 64],
+      "sources": [
+        { "path": "frontend/vite.config.ts", "line": 10, "end_line": 33, "label": "/api proxy" },
+        { "path": "docker-compose.yml", "line": 95, "end_line": 115, "label": "frontend service" }
+      ]
+    },
+    {
+      "id": "nginx",
+      "type": "cloud",
+      "label": "Nginx",
+      "sublabel": "nginx :8080",
+      "pos": [780, 40],
+      "size": [150, 64],
+      "sources": [
+        { "path": "docker/nginx/default.conf", "line": 1, "end_line": 20, "label": "FastCGI to backend:9000" },
+        { "path": "docker-compose.yml", "line": 76, "end_line": 93, "label": "nginx service" }
+      ]
+    },
+    {
+      "id": "http",
+      "type": "backend",
+      "label": "HTTP layer",
+      "sublabel": "routes, requests, resources",
+      "tag": "Presentation",
+      "pos": [780, 220],
+      "size": [150, 74],
+      "sources": [
+        { "path": "backend/routes/api.php", "line": 20, "end_line": 41, "label": "/api/v1 routes" },
+        { "path": "backend/app/Presentation/Http/Controllers/Api/ClaimReviewController.php", "line": 25, "end_line": 40, "label": "approve / reject" },
+        { "path": "backend/bootstrap/app.php", "line": 17, "end_line": 24, "label": "JSON error envelope" }
+      ]
+    },
+    {
+      "id": "usecases",
+      "type": "backend",
+      "label": "Use cases",
+      "sublabel": "Submit, Approve, Reject",
+      "tag": "Application",
+      "pos": [490, 220],
+      "size": [150, 74],
+      "sources": [
+        { "path": "backend/app/Application/Actions/ApproveClaim.php", "line": 59, "end_line": 75, "label": "approve in one transaction" },
+        { "path": "backend/app/Application/Actions/SubmitClaim.php", "line": 49, "end_line": 68, "label": "submit as Pending" },
+        { "path": "backend/app/Application/Actions/RejectClaim.php", "line": 45, "end_line": 56, "label": "reject with reason" }
+      ]
+    },
+    {
+      "id": "domain",
+      "type": "backend",
+      "label": "Domain rules",
+      "sublabel": "ApprovalPolicy, Claim, Money",
+      "tag": "Domain",
+      "pos": [180, 220],
+      "size": [170, 74],
+      "sources": [
+        { "path": "backend/app/Domain/Claims/Services/ApprovalPolicy.php", "line": 28, "end_line": 56, "label": "approvable or why not" },
+        { "path": "backend/app/Domain/Claims/Models/Claim.php", "line": 136, "end_line": 176, "label": "final decisions" },
+        { "path": "backend/app/Domain/Policies/ValueObjects/BenefitSummary.php", "line": 30, "end_line": 43, "label": "remaining benefit" }
+      ]
+    },
+    {
+      "id": "repos",
+      "type": "backend",
+      "label": "Eloquent repositories",
+      "sublabel": "row locks + totals",
+      "tag": "Infrastructure",
+      "pos": [490, 400],
+      "size": [150, 74],
+      "sources": [
+        { "path": "backend/app/Infrastructure/Repositories/EloquentPolicyRepository.php", "line": 42, "end_line": 95, "label": "lock policy, locking SUM" },
+        { "path": "backend/app/Infrastructure/Repositories/EloquentClaimRepository.php", "line": 69, "end_line": 82, "label": "lock + save claim" },
+        { "path": "backend/app/Infrastructure/Providers/RepositoryServiceProvider.php", "line": 26, "end_line": 31, "label": "contract bindings" }
+      ]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL 8",
+      "sublabel": "db :3306, volume db_data",
+      "pos": [490, 600],
+      "size": [150, 64],
+      "sources": [
+        { "path": "docker-compose.yml", "line": 14, "end_line": 38, "label": "db service + volume" },
+        { "path": "backend/database/migrations/2026_01_01_000004_create_claims_table.php", "line": 22, "end_line": 48, "label": "claims table + CHECKs" },
+        { "path": "docker/mysql/init.sql", "line": 1, "end_line": 11, "label": "claims_test database" }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "backend container: PHP 8.2-FPM + Laravel 12",
+      "wraps": ["http", "usecases", "domain", "repos"]
+    }
+  ],
+  "connections": [
+    { "id": "reviewer-uses-spa", "from": "reviewer", "to": "spa", "label": "uses", "variant": "emphasis" },
+    { "id": "spa-calls-api", "from": "spa", "to": "vite", "label": "XHR /api/v1", "variant": "emphasis" },
+    { "id": "vite-proxies", "from": "vite", "to": "nginx", "label": "proxy /api", "variant": "emphasis" },
+    { "id": "nginx-fastcgi", "from": "nginx", "to": "http", "label": "FastCGI :9000", "variant": "emphasis" },
+    { "id": "http-invokes", "from": "http", "to": "usecases", "label": "validated DTO", "variant": "emphasis" },
+    { "id": "usecases-rules", "from": "usecases", "to": "domain", "label": "check rules" },
+    { "id": "usecases-repos", "from": "usecases", "to": "repos", "label": "contracts", "variant": "emphasis" },
+    { "id": "repos-sql", "from": "repos", "to": "mysql", "label": "SQL, FOR UPDATE", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Request path",
+      "items": [
+        "The browser only talks to the Vite server on :5173, which proxies /api to Nginx, so UI and API share one origin.",
+        "Nginx hands every request to Laravel's front controller in the PHP-FPM container over FastCGI.",
+        "Every error leaves the HTTP layer as one JSON envelope: message, code, errors, details."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Layers",
+      "items": [
+        "Controllers stay thin: validate, call a use case, return a resource.",
+        "Use cases depend on repository contracts; Eloquent implementations are bound in a service provider.",
+        "Remaining benefit is computed from approved claims, never stored."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Concurrency and data",
+      "items": [
+        "Approve and reject lock the policy row, then the claim, inside one transaction.",
+        "The approved total is read with a locking SUM, so it is never a stale snapshot.",
+        "On start-up the backend migrates and seeds MySQL; data persists on the db_data volume."
+      ]
+    }
+  ]
+}

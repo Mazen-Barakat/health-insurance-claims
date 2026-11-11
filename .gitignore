@@ -28,3 +28,9 @@ Thumbs.db
 # Tooling
 .claude/
 *.log
+
+# Archify working folders (candidates, receipts, browser evidence)
+.archify/
+
+# Vite / Vitest cache
+frontend/.vite/

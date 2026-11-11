@@ -1,0 +1,315 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Two simultaneous approvals on one policy",
+    "locale": "en",
+    "output": ".archify/sequence-approval-locking-20261111-103055/approval-locking.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Mazen-Barakat/health-insurance-claims.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "78524d3580b840555684f547df182d450fc689ee"
+    },
+    "legend": {
+      "entries": {
+        "security": {
+          "label": "policy row lock"
+        },
+        "emphasis": {
+          "label": "request and write"
+        }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "reviewerA",
+      "type": "external",
+      "label": "Reviewer A",
+      "sublabel": "approves 3,000",
+      "icon": "person"
+    },
+    {
+      "id": "txA",
+      "type": "backend",
+      "label": "ApproveClaim",
+      "sublabel": "transaction A",
+      "sources": [
+        {
+          "path": "backend/app/Application/Actions/ApproveClaim.php",
+          "line": 59,
+          "end_line": 75,
+          "label": "lock, check, approve"
+        },
+        {
+          "path": "backend/app/Infrastructure/Persistence/DatabaseTransactionManager.php",
+          "line": 16,
+          "end_line": 29,
+          "label": "transaction, 3 attempts"
+        }
+      ]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL 8",
+      "sublabel": "policies + claims rows",
+      "sources": [
+        {
+          "path": "backend/app/Infrastructure/Repositories/EloquentPolicyRepository.php",
+          "line": 42,
+          "end_line": 95,
+          "label": "FOR UPDATE + locking SUM"
+        },
+        {
+          "path": "backend/app/Infrastructure/Repositories/EloquentClaimRepository.php",
+          "line": 69,
+          "end_line": 74,
+          "label": "claim FOR UPDATE"
+        },
+        {
+          "path": "backend/database/migrations/2026_01_01_000004_create_claims_table.php",
+          "line": 36,
+          "end_line": 36,
+          "label": "(policy_id, status) index"
+        }
+      ]
+    },
+    {
+      "id": "txB",
+      "type": "backend",
+      "label": "ApproveClaim",
+      "sublabel": "transaction B",
+      "sources": [
+        {
+          "path": "backend/app/Application/Actions/ApproveClaim.php",
+          "line": 59,
+          "end_line": 75,
+          "label": "lock, check, approve"
+        },
+        {
+          "path": "backend/app/Domain/Claims/Services/ApprovalPolicy.php",
+          "line": 28,
+          "end_line": 56,
+          "label": "insufficient benefit"
+        }
+      ]
+    },
+    {
+      "id": "reviewerB",
+      "type": "external",
+      "label": "Reviewer B",
+      "sublabel": "approves 4,000",
+      "icon": "person"
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 345,
+      "label": "Both ask for the policy lock"
+    },
+    {
+      "from": 355,
+      "to": 580,
+      "label": "A decides and commits"
+    },
+    {
+      "from": 590,
+      "to": 845,
+      "label": "B resumes with fresh totals"
+    }
+  ],
+  "messages": [
+    {
+      "id": "a-request",
+      "from": "reviewerA",
+      "to": "txA",
+      "y": 165,
+      "label": "POST /claims/31/approve",
+      "variant": "emphasis"
+    },
+    {
+      "id": "a-lock-policy",
+      "from": "txA",
+      "to": "mysql",
+      "y": 200,
+      "label": "SELECT policy FOR UPDATE",
+      "variant": "security",
+      "note": "BEGIN, then lock the policy row"
+    },
+    {
+      "id": "a-lock-granted",
+      "from": "mysql",
+      "to": "txA",
+      "y": 250,
+      "label": "row locked for A",
+      "variant": "return"
+    },
+    {
+      "id": "b-request",
+      "from": "reviewerB",
+      "to": "txB",
+      "y": 285,
+      "label": "POST /claims/32/approve",
+      "variant": "emphasis"
+    },
+    {
+      "id": "b-lock-policy",
+      "from": "txB",
+      "to": "mysql",
+      "y": 320,
+      "label": "SELECT policy FOR UPDATE",
+      "variant": "security",
+      "note": "B waits: A holds the policy lock"
+    },
+    {
+      "id": "a-lock-claim",
+      "from": "txA",
+      "to": "mysql",
+      "y": 375,
+      "label": "SELECT claim FOR UPDATE"
+    },
+    {
+      "id": "a-claim-pending",
+      "from": "mysql",
+      "to": "txA",
+      "y": 405,
+      "label": "status = pending",
+      "variant": "return"
+    },
+    {
+      "id": "a-sum",
+      "from": "txA",
+      "to": "mysql",
+      "y": 435,
+      "label": "SUM approved FOR UPDATE"
+    },
+    {
+      "id": "a-sum-result",
+      "from": "mysql",
+      "to": "txA",
+      "y": 465,
+      "label": "4,000 of 10,000 used",
+      "variant": "return",
+      "note": "3,000 fits in the 6,000 left"
+    },
+    {
+      "id": "a-commit",
+      "from": "txA",
+      "to": "mysql",
+      "y": 515,
+      "label": "UPDATE approved, COMMIT",
+      "variant": "emphasis",
+      "note": "the policy lock is released"
+    },
+    {
+      "id": "a-response",
+      "from": "txA",
+      "to": "reviewerA",
+      "y": 565,
+      "label": "200 approved",
+      "variant": "return"
+    },
+    {
+      "id": "b-lock-granted",
+      "from": "mysql",
+      "to": "txB",
+      "y": 605,
+      "label": "row locked for B",
+      "variant": "return"
+    },
+    {
+      "id": "b-lock-claim",
+      "from": "txB",
+      "to": "mysql",
+      "y": 640,
+      "label": "SELECT claim FOR UPDATE"
+    },
+    {
+      "id": "b-claim-pending",
+      "from": "mysql",
+      "to": "txB",
+      "y": 670,
+      "label": "status = pending",
+      "variant": "return"
+    },
+    {
+      "id": "b-sum",
+      "from": "txB",
+      "to": "mysql",
+      "y": 700,
+      "label": "SUM approved FOR UPDATE"
+    },
+    {
+      "id": "b-sum-result",
+      "from": "mysql",
+      "to": "txB",
+      "y": 730,
+      "label": "7,000 of 10,000 used",
+      "variant": "return",
+      "note": "sees A's commit: 4,000 > 3,000 left"
+    },
+    {
+      "id": "b-rollback",
+      "from": "txB",
+      "to": "mysql",
+      "y": 792,
+      "label": "ROLLBACK",
+      "variant": "default"
+    },
+    {
+      "id": "b-response",
+      "from": "txB",
+      "to": "reviewerB",
+      "y": 828,
+      "label": "422 insufficient_benefit",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "txA",
+      "from": 165,
+      "to": 570,
+      "type": "backend"
+    },
+    {
+      "participant": "txB",
+      "from": 285,
+      "to": 834,
+      "type": "backend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "The policy row is the mutex",
+      "items": [
+        "Every approve and reject locks the claim's policy row first, so reviews of one policy run one after another.",
+        "Claims on different policies never wait for each other.",
+        "Policy then claim is the only lock order, so two reviews cannot deadlock."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Why the SUM is a locking read",
+      "items": [
+        "Under REPEATABLE READ a plain SELECT would answer from B's old snapshot and miss A's approval.",
+        "SUM ... FOR UPDATE reads the latest committed rows, so B sees 7,000 and refuses.",
+        "The approved total can therefore never exceed the annual limit."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "About this scenario",
+      "items": [
+        "Amounts and claim ids are illustrative: a 10,000 limit with 4,000 already approved.",
+        "ConcurrentReviewTest runs this race with separate PHP processes against MySQL.",
+        "With the locks removed, that test approves every competing claim and fails."
+      ]
+    }
+  ]
+}
