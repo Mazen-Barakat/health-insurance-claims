@@ -42,4 +42,30 @@ final class EloquentClaimRepository implements ClaimRepository
 
         return $claim->load(self::RELATIONS);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getById(int $id): Claim
+    {
+        return Claim::query()->with(self::RELATIONS)->findOrFail($id);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function lockById(int $id): Claim
+    {
+        // SELECT ... FOR UPDATE is a locking read: it returns the latest
+        // committed row, not the transaction's snapshot.
+        return Claim::query()->with(self::RELATIONS)->lockForUpdate()->findOrFail($id);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function save(Claim $claim): void
+    {
+        $claim->save();
+    }
 }
