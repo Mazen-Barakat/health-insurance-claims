@@ -127,7 +127,7 @@ docker compose exec backend sh -c "tail -f storage/logs/decisions-*.log"
 - **Rate limits count per IP address.** People behind one office network share the limit.
 - **Overlapping policies aren't blocked by the database.** Only the demo data creates policies.
 - **Desktop and tablet only.** Phones work but aren't optimised. English only.
-- **CI.** A GitHub Actions workflow is included and passes locally, but GitHub wouldn't run it on this private repository.
+- **CI.** A GitHub Actions workflow is included (`.github/workflows/ci.yml`). GitHub didn't run it because billing on my account is locked ("Your account's billing is currently locked"), not because of the code. The same checks pass locally: 274 backend tests and 44 frontend tests.
 
 ## How AI was used
 
