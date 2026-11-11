@@ -34,7 +34,7 @@ export function ApproveClaimModal({ open, onClose, onConfirm, submitting, claim 
       title={`Approve claim ${claim.reference}`}
       description="The full amount will be reimbursed and deducted from the member's remaining benefit. This decision is final."
       icon={
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-success-50 text-success-600">
           <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
         </span>
       }
@@ -49,21 +49,21 @@ export function ApproveClaimModal({ open, onClose, onConfirm, submitting, claim 
         </>
       }
     >
-      <dl className="tabular divide-y divide-slate-100 rounded-xl border border-slate-200 text-sm">
+      <dl className="tabular divide-y divide-ink-100 rounded-xl border border-ink-200 text-sm">
         <div className="flex justify-between gap-4 px-4 py-3">
-          <dt className="text-slate-500">Remaining benefit now</dt>
-          <dd className="font-medium text-slate-900">{money(remaining)}</dd>
+          <dt className="text-ink-500">Remaining benefit now</dt>
+          <dd className="font-medium text-ink-900">{money(remaining)}</dd>
         </div>
         <div className="flex justify-between gap-4 px-4 py-3">
-          <dt className="text-slate-500">This claim</dt>
-          <dd className="font-medium text-rose-700">− {money(claim.amount)}</dd>
+          <dt className="text-ink-500">This claim</dt>
+          <dd className="font-medium text-danger-700">− {money(claim.amount)}</dd>
         </div>
-        <div className="flex justify-between gap-4 bg-slate-50/70 px-4 py-3">
-          <dt className="font-semibold text-slate-700">Remaining after approval</dt>
-          <dd className="font-semibold text-slate-900">{money(subtractAmounts(remaining, claim.amount))}</dd>
+        <div className="flex justify-between gap-4 bg-ink-50/70 px-4 py-3">
+          <dt className="font-semibold text-ink-700">Remaining after approval</dt>
+          <dd className="font-semibold text-ink-900">{money(subtractAmounts(remaining, claim.amount))}</dd>
         </div>
       </dl>
-      <p className="mt-3 text-xs text-slate-500">
+      <p className="mt-3 text-xs text-ink-500">
         Figures are rechecked when you confirm. If another reviewer has used the benefit in the meantime, the approval
         will be refused and you will see why.
       </p>

@@ -102,7 +102,7 @@ export function Modal({ open, onClose, title, description, icon, busy = false, f
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
       <div
-        className="absolute inset-0 animate-fade-in bg-slate-900/50 backdrop-blur-sm"
+        className="absolute inset-0 animate-fade-in bg-ink-900/50 backdrop-blur-sm"
         aria-hidden="true"
         onClick={busy ? undefined : onClose}
       />
@@ -113,16 +113,16 @@ export function Modal({ open, onClose, title, description, icon, busy = false, f
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className="relative w-full max-w-lg animate-slide-up rounded-2xl bg-white shadow-raised focus:outline-none"
+        className="relative w-full max-w-lg animate-slide-up rounded-2xl bg-surface shadow-raised focus:outline-none"
       >
         <div className="flex items-start gap-4 px-6 pt-6">
           {icon && <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">{icon}</span>}
           <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="text-lg font-semibold text-slate-900">
+            <h2 id={titleId} className="text-lg font-semibold text-ink-900">
               {title}
             </h2>
             {description && (
-              <p id={descriptionId} className="mt-1 text-sm text-slate-500">
+              <p id={descriptionId} className="mt-1 text-sm text-ink-500">
                 {description}
               </p>
             )}
@@ -132,7 +132,7 @@ export function Modal({ open, onClose, title, description, icon, busy = false, f
             onClick={onClose}
             disabled={busy}
             className={cn(
-              'rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600',
+              'rounded-lg p-1.5 text-ink-400 transition-colors hover:bg-ink-100 hover:text-ink-600',
               'disabled:cursor-not-allowed disabled:opacity-50',
             )}
           >
@@ -142,7 +142,7 @@ export function Modal({ open, onClose, title, description, icon, busy = false, f
         </div>
         <div className="px-6 py-5">{children}</div>
         {footer && (
-          <div className="flex flex-col-reverse gap-3 rounded-b-2xl border-t border-slate-100 bg-slate-50/70 px-6 py-4 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-3 rounded-b-2xl border-t border-ink-100 bg-ink-50/70 px-6 py-4 sm:flex-row sm:justify-end">
             {footer}
           </div>
         )}

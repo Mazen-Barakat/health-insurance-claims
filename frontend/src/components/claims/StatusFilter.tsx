@@ -3,9 +3,9 @@ import { cn } from '@/utils/cn'
 import { CLAIM_STATUSES, STATUS_LABELS } from '@/utils/constants'
 
 const DOTS: Record<ClaimStatus, string> = {
-  pending: 'bg-amber-500',
-  approved: 'bg-emerald-500',
-  rejected: 'bg-rose-500',
+  pending: 'bg-warning-500',
+  approved: 'bg-success-500',
+  rejected: 'bg-danger-500',
 }
 
 export interface StatusFilterProps {
@@ -38,7 +38,7 @@ export function StatusFilter({ value, onChange }: StatusFilterProps) {
               className={cn(
                 'relative flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all duration-150',
                 'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500',
-                selected ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800',
+                selected ? 'bg-surface text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-800',
               )}
             >
               <input

@@ -10,77 +10,73 @@ export interface PoliciesTableProps {
 }
 
 /**
- * Every policy a member holds, each with its own limit and usage.
- * Each policy is a separate benefit pool for its coverage period.
+ * Every policy a member holds, each with its own limit and usage. Each
+ * policy is a separate benefit pool for its coverage period.
+ *
+ * Built to fit its card at any width: the coverage period sits under the
+ * policy number, and usage sits under the remaining benefit.
  */
 export function PoliciesTable({ policies }: PoliciesTableProps) {
   const { money } = useFormatters()
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[40rem] text-left text-sm">
-        <caption className="sr-only">Policies with coverage period, annual limit and benefit usage</caption>
-        <thead>
-          <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <th scope="col" className="px-6 py-3.5">
-              Policy
-            </th>
-            <th scope="col" className="px-6 py-3.5">
-              Coverage period
-            </th>
-            <th scope="col" className="px-6 py-3.5 text-right">
-              Annual limit
-            </th>
-            <th scope="col" className="px-6 py-3.5 text-right">
-              Approved
-            </th>
-            <th scope="col" className="px-6 py-3.5 text-right">
-              Remaining
-            </th>
-            <th scope="col" className="w-36 px-6 py-3.5">
-              Used
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {policies.map((policy) => (
-            <tr key={policy.id} className="border-b border-slate-100 last:border-0">
-              <td className="px-6 py-4">
-                <p className="font-medium text-slate-900">{policy.policy_number}</p>
-                <div className="mt-1.5">
+    <table className="w-full text-left text-sm">
+      <caption className="sr-only">Policies with coverage period, annual limit and benefit usage</caption>
+      <thead>
+        <tr className="border-b border-ink-200 bg-ink-50 text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <th scope="col" className="py-3 pl-5 pr-3 lg:pl-6">
+            Policy
+          </th>
+          <th scope="col" className="px-3 py-3 text-right">
+            Annual limit
+          </th>
+          <th scope="col" className="hidden px-3 py-3 text-right sm:table-cell">
+            Approved
+          </th>
+          <th scope="col" className="py-3 pl-3 pr-5 text-right lg:pr-6">
+            Remaining
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {policies.map((policy) => {
+          const used = Math.round(policy.used_percentage)
+
+          return (
+            <tr key={policy.id} className="border-b border-ink-100 last:border-0">
+              <td className="py-3.5 pl-5 pr-3 lg:pl-6">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-ink-900">{policy.policy_number}</span>
                   <CoverageBadge state={policy.state} />
                 </div>
+                <p className="tabular mt-1 text-xs text-ink-500">
+                  {formatPeriod(policy.coverage_start, policy.coverage_end)}
+                </p>
               </td>
-              <td className="tabular whitespace-nowrap px-6 py-4 text-slate-700">
-                {formatPeriod(policy.coverage_start, policy.coverage_end)}
-              </td>
-              <td className="tabular whitespace-nowrap px-6 py-4 text-right text-slate-700">
+              <td className="tabular whitespace-nowrap px-3 py-3.5 text-right text-ink-700">
                 {money(policy.annual_limit)}
               </td>
-              <td className="tabular whitespace-nowrap px-6 py-4 text-right text-slate-700">
+              <td className="tabular hidden whitespace-nowrap px-3 py-3.5 text-right text-ink-700 sm:table-cell">
                 {money(policy.approved_total)}
               </td>
-              <td className="tabular whitespace-nowrap px-6 py-4 text-right font-semibold text-slate-900">
-                {money(policy.remaining_benefit)}
-              </td>
-              <td className="px-6 py-4">
-                <div className="flex items-center gap-2.5">
+              <td className="py-3.5 pl-3 pr-5 text-right lg:pr-6">
+                <p className="tabular whitespace-nowrap font-bold text-ink-900">{money(policy.remaining_benefit)}</p>
+                <div className="mt-1.5 flex items-center justify-end gap-2">
                   <ProgressBar
                     size="sm"
+                    className="w-20"
                     value={policy.used_percentage}
-                    tone={policy.used_percentage >= 90 ? 'danger' : policy.used_percentage >= 70 ? 'warning' : 'brand'}
+                    tone={used >= 90 ? 'danger' : used >= 70 ? 'warning' : 'brand'}
                     label={`Annual limit used for policy ${policy.policy_number}`}
-                    valueText={`${Math.round(policy.used_percentage)}% used`}
+                    valueText={`${used}% used`}
                   />
-                  <span className="tabular w-9 shrink-0 text-right text-xs text-slate-500">
-                    {Math.round(policy.used_percentage)}%
-                  </span>
+                  <span className="tabular w-9 text-xs text-ink-500">{used}%</span>
                 </div>
               </td>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          )
+        })}
+      </tbody>
+    </table>
   )
 }

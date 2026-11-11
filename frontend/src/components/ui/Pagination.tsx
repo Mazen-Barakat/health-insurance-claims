@@ -23,16 +23,16 @@ export function Pagination({ meta, onPageChange, itemLabel, disabled = false }: 
   return (
     <nav
       aria-label={`${itemLabel} pagination`}
-      className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-6 py-4 sm:flex-row"
+      className="flex flex-col items-center justify-between gap-3 border-t border-ink-100 px-6 py-4 sm:flex-row"
     >
-      <p className="text-sm text-slate-500" aria-live="polite">
+      <p className="text-sm text-ink-500" aria-live="polite">
         {total === 0 ? (
           `No ${itemLabel}`
         ) : (
           <>
-            Showing <span className="font-semibold text-slate-700">{formatCount(from ?? 0)}</span> to{' '}
-            <span className="font-semibold text-slate-700">{formatCount(to ?? 0)}</span> of{' '}
-            <span className="font-semibold text-slate-700">{formatCount(total)}</span> {itemLabel}
+            Showing <span className="font-semibold text-ink-700">{formatCount(from ?? 0)}</span> to{' '}
+            <span className="font-semibold text-ink-700">{formatCount(to ?? 0)}</span> of{' '}
+            <span className="font-semibold text-ink-700">{formatCount(total)}</span> {itemLabel}
           </>
         )}
       </p>
@@ -46,7 +46,7 @@ export function Pagination({ meta, onPageChange, itemLabel, disabled = false }: 
         >
           Previous
         </Button>
-        <span className="tabular px-2 text-sm text-slate-600">
+        <span className="tabular px-2 text-sm text-ink-600">
           Page {formatCount(page)} of {formatCount(Math.max(lastPage, 1))}
         </span>
         <Button

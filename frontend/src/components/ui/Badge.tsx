@@ -5,19 +5,19 @@ import { cn } from '@/utils/cn'
 export type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger'
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  neutral: 'bg-slate-100 text-slate-700 ring-slate-200',
+  neutral: 'bg-ink-100 text-ink-700 ring-ink-200',
   info: 'bg-brand-50 text-brand-700 ring-brand-200',
-  success: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  warning: 'bg-amber-50 text-amber-800 ring-amber-200',
-  danger: 'bg-rose-50 text-rose-700 ring-rose-200',
+  success: 'bg-success-50 text-success-700 ring-success-200',
+  warning: 'bg-warning-50 text-warning-800 ring-warning-200',
+  danger: 'bg-danger-50 text-danger-700 ring-danger-200',
 }
 
 const DOT_CLASSES: Record<BadgeTone, string> = {
-  neutral: 'bg-slate-400',
+  neutral: 'bg-ink-400',
   info: 'bg-brand-500',
-  success: 'bg-emerald-500',
-  warning: 'bg-amber-500',
-  danger: 'bg-rose-500',
+  success: 'bg-success-500',
+  warning: 'bg-warning-500',
+  danger: 'bg-danger-500',
 }
 
 export interface BadgeProps {

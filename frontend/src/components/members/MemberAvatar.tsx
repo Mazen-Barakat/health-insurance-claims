@@ -4,11 +4,11 @@ import { initials } from '@/utils/format'
 /** Background tints cycled through so neighbouring members are easy to tell apart. */
 const TINTS = [
   'bg-brand-100 text-brand-700',
-  'bg-emerald-100 text-emerald-700',
-  'bg-violet-100 text-violet-700',
-  'bg-amber-100 text-amber-800',
-  'bg-cyan-100 text-cyan-700',
-  'bg-rose-100 text-rose-700',
+  'bg-success-100 text-success-700',
+  'bg-plum-100 text-plum-700',
+  'bg-warning-100 text-warning-800',
+  'bg-aqua-100 text-aqua-700',
+  'bg-danger-100 text-danger-700',
 ]
 
 export interface MemberAvatarProps {

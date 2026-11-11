@@ -5,9 +5,9 @@ export type ProgressTone = 'brand' | 'success' | 'warning' | 'danger'
 
 const TONE_CLASSES: Record<ProgressTone, string> = {
   brand: 'bg-brand-500',
-  success: 'bg-emerald-500',
-  warning: 'bg-amber-500',
-  danger: 'bg-rose-500',
+  success: 'bg-success-500',
+  warning: 'bg-warning-500',
+  danger: 'bg-danger-500',
 }
 
 export interface ProgressBarProps {
@@ -38,7 +38,7 @@ export function ProgressBar({ value, label, valueText, tone = 'brand', size = 'm
       aria-valuemax={100}
       aria-valuenow={Math.round(clamped)}
       aria-valuetext={valueText}
-      className={cn('w-full overflow-hidden rounded-full bg-slate-100', size === 'sm' ? 'h-1.5' : 'h-2.5', className)}
+      className={cn('w-full overflow-hidden rounded-full bg-ink-100', size === 'sm' ? 'h-1.5' : 'h-2.5', className)}
     >
       <div
         className={cn('h-full rounded-full transition-[width] duration-500 ease-out', TONE_CLASSES[tone])}

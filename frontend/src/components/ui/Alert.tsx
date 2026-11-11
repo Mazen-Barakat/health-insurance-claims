@@ -8,12 +8,16 @@ export type AlertTone = 'info' | 'success' | 'warning' | 'danger'
 const TONES: Record<AlertTone, { container: string; icon: string; Icon: typeof Info }> = {
   info: { container: 'border-brand-200 bg-brand-50 text-brand-900', icon: 'text-brand-600', Icon: Info },
   success: {
-    container: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-    icon: 'text-emerald-600',
+    container: 'border-success-200 bg-success-50 text-success-900',
+    icon: 'text-success-600',
     Icon: CheckCircle2,
   },
-  warning: { container: 'border-amber-200 bg-amber-50 text-amber-900', icon: 'text-amber-600', Icon: AlertTriangle },
-  danger: { container: 'border-rose-200 bg-rose-50 text-rose-900', icon: 'text-rose-600', Icon: XCircle },
+  warning: {
+    container: 'border-warning-200 bg-warning-50 text-warning-900',
+    icon: 'text-warning-600',
+    Icon: AlertTriangle,
+  },
+  danger: { container: 'border-danger-200 bg-danger-50 text-danger-900', icon: 'text-danger-600', Icon: XCircle },
 }
 
 export interface AlertProps {

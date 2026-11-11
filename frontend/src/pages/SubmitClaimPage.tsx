@@ -219,7 +219,7 @@ export function SubmitClaimPage() {
                       errors.treatment_date?.message ??
                       (dateOutsideCoverage ? "This date is outside the member's coverage period." : undefined)
                     }
-                    hint={`Must be within the member's coverage and not after today (${today ? formatDate(today) : '—'}).`}
+                    hint={`Must be within the member's coverage and not after today (${today ? formatDate(today) : 'loading'}).`}
                   >
                     <Input
                       id="treatment_date"
@@ -267,13 +267,13 @@ export function SubmitClaimPage() {
                   </Alert>
                 )}
 
-                <p className="flex items-start gap-2 text-sm text-slate-500">
+                <p className="flex items-start gap-2 text-sm text-ink-500">
                   <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   Submitting does not change the remaining benefit. It is reduced only when the claim is approved.
                 </p>
               </CardBody>
 
-              <div className="flex flex-col-reverse gap-3 rounded-b-2xl border-t border-slate-100 bg-slate-50/70 px-6 py-4 sm:flex-row sm:justify-end">
+              <div className="flex flex-col-reverse gap-3 rounded-b-2xl border-t border-ink-100 bg-ink-50/70 px-6 py-4 sm:flex-row sm:justify-end">
                 <Link to="/claims" className={buttonClasses('secondary')}>
                   Cancel
                 </Link>
