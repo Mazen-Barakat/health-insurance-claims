@@ -87,6 +87,16 @@ export interface ClaimReviewInfo {
   approved_total: string
   remaining_benefit: string
   used_percentage: number
+  /** Other claims with the same member, provider, treatment date and amount. */
+  possible_duplicates: PossibleDuplicate[]
+}
+
+/** A short reference to a claim that may be the same claim entered twice. */
+export interface PossibleDuplicate {
+  id: number
+  reference: string
+  status: ClaimStatus
+  submitted_at: string
 }
 
 /** A claim as shown to a reviewer. */

@@ -87,17 +87,20 @@ final class ApiExceptionRenderer
     }
 
     /**
-     * Any other HTTP-level error (method not allowed, too many requests, ...).
+     * Any other HTTP-level error: method not allowed, too many requests, ...
      */
     private function http(HttpExceptionInterface $exception): JsonResponse
     {
         $status = $exception->getStatusCode();
 
-        return $this->respond(
-            $status,
-            $status === Response::HTTP_METHOD_NOT_ALLOWED ? 'method_not_allowed' : 'http_error',
-            Response::$statusTexts[$status] ?? 'Request failed.',
-        );
+        [$code, $message] = match ($status) {
+            Response::HTTP_METHOD_NOT_ALLOWED => ['method_not_allowed', 'Method Not Allowed'],
+            Response::HTTP_TOO_MANY_REQUESTS => ['too_many_requests', 'Too many requests. Please wait a moment and try again.'],
+            default => ['http_error', Response::$statusTexts[$status] ?? 'Request failed.'],
+        };
+
+        // Keep headers such as Retry-After that tell the client when to try again.
+        return $this->respond($status, $code, $message)->withHeaders($exception->getHeaders());
     }
 
     /**

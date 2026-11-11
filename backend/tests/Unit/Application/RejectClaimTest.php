@@ -15,6 +15,7 @@ use Mockery;
 use Mockery\MockInterface;
 use Tests\Support\FixedCalendar;
 use Tests\Support\ImmediateTransactionManager;
+use Tests\Support\RecordingDecisionLog;
 use Tests\TestCase;
 
 /**
@@ -28,6 +29,8 @@ class RejectClaimTest extends TestCase
 
     private ImmediateTransactionManager $transactions;
 
+    private RecordingDecisionLog $decisions;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -35,6 +38,7 @@ class RejectClaimTest extends TestCase
         $this->claims = Mockery::mock(ClaimRepository::class);
         $this->policies = Mockery::mock(PolicyRepository::class);
         $this->transactions = new ImmediateTransactionManager;
+        $this->decisions = new RecordingDecisionLog;
     }
 
     public function test_it_rejects_a_pending_claim_with_the_reason(): void
@@ -51,6 +55,7 @@ class RejectClaimTest extends TestCase
         $this->assertSame('Exceeds the remaining benefit.', $claim->rejection_reason);
         $this->assertSame('2026-06-15 10:00:00', $claim->reviewed_at->format('Y-m-d H:i:s'));
         $this->assertSame(1, $this->transactions->runs);
+        $this->assertSame([['rejected', null, 'Exceeds the remaining benefit.']], $this->decisions->events);
     }
 
     public function test_rejection_never_depends_on_the_remaining_benefit(): void
@@ -68,9 +73,12 @@ class RejectClaimTest extends TestCase
     {
         $this->expectDecidedClaim(ClaimStatus::Approved);
 
-        $this->expectException(ClaimAlreadyDecidedException::class);
-
-        $this->action()->execute(15, 'Too late.');
+        try {
+            $this->action()->execute(15, 'Too late.');
+            $this->fail('An approved claim was rejected.');
+        } catch (ClaimAlreadyDecidedException) {
+            $this->assertSame([['reject refused', 15, 'claim_already_decided']], $this->decisions->events);
+        }
     }
 
     public function test_it_refuses_a_claim_that_is_already_rejected(): void
@@ -126,6 +134,7 @@ class RejectClaimTest extends TestCase
             $this->policies,
             new FixedCalendar('2026-06-15 10:00:00'),
             $this->transactions,
+            $this->decisions,
         );
     }
 }

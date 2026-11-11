@@ -38,6 +38,15 @@ class HealthcareProvider extends Model
     ];
 
     /**
+     * The canonical form of a provider name: surrounding and repeated
+     * whitespace collapsed. Letter case is handled by the column collation.
+     */
+    public static function normaliseName(string $name): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', $name));
+    }
+
+    /**
      * Claims for treatment given by this provider.
      *
      * @return HasMany<Claim, $this>

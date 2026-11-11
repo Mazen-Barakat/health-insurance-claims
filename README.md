@@ -1,17 +1,14 @@
 # Health Insurance Claims System
 
-An app for an insurance operations team to **view member coverage**, **submit reimbursement claims**, and **find, approve or reject** them. Laravel 12 API, MySQL 8, React 19 + TypeScript, all in Docker.
+An app for an insurance operations team to **check member coverage**, **submit claims**, and **approve or reject** them. Built with Laravel 12, MySQL 8 and React 19, and runs in Docker.
 
-This README covers [setup and run instructions](#setup-and-run-instructions), [how to use the application](#how-to-use-the-application), [assumptions](#assumptions), [known limitations](#known-limitations) and [use of AI tools](#use-of-ai-tools).
+![Dashboard](docs/screenshots/dashboard.png)
+
+**In this README:** [setup and run](#setup-and-run-instructions) · [how to use it](#how-to-use-the-application) · [safeguards](#safeguards) · [how it works](#how-it-works) · [assumptions](#assumptions) · [known limitations](#known-limitations) · [how AI was used](#how-ai-was-used)
 
 ## Setup and run instructions
 
-### Requirements
-
-- Docker with Docker Compose v2. Nothing else is needed on your machine: PHP, Composer, Node and MySQL all run inside the containers.
-- Free ports **5173** (UI), **8080** (API) and **33060** (MySQL). To use other ports, copy `.env.example` to `.env` and change them.
-
-### Setup and run
+You only need **Docker** with Compose v2. Everything else runs inside the containers.
 
 ```bash
 git clone https://github.com/Mazen-Barakat/health-insurance-claims.git
@@ -19,116 +16,126 @@ cd health-insurance-claims
 docker-compose up --build
 ```
 
-The first start takes 1 to 3 minutes. It builds the images, creates the database, runs the migrations and loads the demo data automatically; no `.env` file or manual step is needed. When the `frontend` service shows as healthy (`docker-compose ps`), open:
+Open **<http://localhost:5173>** when `docker-compose ps` shows the `frontend` service as healthy (1 to 3 minutes the first time).
 
-| What | URL |
+- **First start:** the database, tables and demo data are created automatically. No `.env` file is needed.
+- **Your data is kept:** claims and decisions stay saved when you stop and start again.
+
+| Task | Command |
 | --- | --- |
-| Application | <http://localhost:5173> |
-| API | <http://localhost:8080/api/v1> |
+| Stop (keeps data) | `docker-compose down` |
+| Start again | `docker-compose up` |
+| Reset to the demo data | `docker-compose down -v && docker-compose up --build` |
+| Run the backend tests | `docker compose exec backend php artisan test` |
+| Run the frontend tests | `docker compose exec frontend npm test` |
 
-### Stop, restart and reset
-
-```bash
-docker-compose down                                  # stop; your data is kept
-docker-compose up                                    # start again with the same data
-docker-compose down -v && docker-compose up --build  # wipe everything and reload the demo data
-```
-
-Claims and decisions are stored on a Docker volume, so they survive closing and reopening the application.
-
-### Run the tests
+**Production-style setup** (static build, debug off, one address):
 
 ```bash
-docker compose exec backend php artisan test   # backend, including the concurrency tests
-docker compose exec frontend npm test          # frontend
+docker-compose -f docker-compose.prod.yml up --build -d
 ```
 
-See [Testing](docs/TESTING.md) for the other checks and the test behind each edge case.
+Then open **<http://localhost:8000>**. It uses its own database, separate from the one above.
 
 ## How to use the application
 
-All amounts are in **EGP**. "Today" is the business date in Africa/Cairo, shown in the sidebar.
+All amounts are in **EGP**.
 
-| Page | What you can do |
-| --- | --- |
-| **Dashboard** | See claims waiting for review, totals by status and the latest submissions |
-| **Members** | See each member's coverage dates, annual limit and remaining benefit |
-| **Submit claim** | Record member, provider, treatment date and amount. A warning appears if the amount is near or above the remaining benefit |
-| **Claims** | Search by member number, filter by status, sort, page through results, export to CSV |
-| **Claim review** | Approve or reject a pending claim (a reason is required). If the benefit is too low, approval is disabled and the reason is shown |
+**Members.** Each member's coverage dates, annual limit and remaining benefit.
+
+![Members](docs/screenshots/members.png)
+
+**Submit a claim.** Choose the member, provider, treatment date and amount. A warning appears if the amount is more than the benefit left, but you can still submit.
+
+![Submit a claim](docs/screenshots/submit.png)
+
+**Claims.** Search by member number, filter by status, sort, and export to CSV.
+
+![Claims list](docs/screenshots/claims.png)
+
+**Review a claim.** Approve or reject. If there isn't enough benefit, Approve is turned off and the reason is shown. Rejecting needs a reason. Decisions can't be changed.
+
+![Claim that can't be approved](docs/screenshots/claim-blocked.png)
 
 ### Try the example from the brief
 
-Member **MBR-100001 (Layla Hassan)** has an untouched 10,000 limit.
+Use **MBR-100001 (Layla Hassan)**, who has a 10,000 limit and no claims.
 
-1. Submit a claim for Layla for **6,000**. It is Pending, and 10,000 remains.
-2. Open it and **Approve**. 4,000 remains.
-3. Submit another claim for **5,000**. The form warns, but submitting is allowed.
-4. Open it. **Approve** is disabled with *"exceeds the remaining benefit (4,000.00) by 1,000.00"*.
-5. **Reject** it with a reason. 4,000 still remains, and neither decision can be changed.
+1. Submit a claim for **6,000**. It is Pending, and 10,000 is still left.
+2. Approve it. **4,000** is left.
+3. Submit a claim for **5,000**. You get a warning, but it is saved.
+4. Open it. Approve is off: *"It is EGP 1,000.00 more than the EGP 4,000.00 left."*
+5. Reject it with a reason. **4,000** is still left.
 
 ### Demo members
 
-Each member has one policy covering the current calendar year.
+Every member has one policy for the current year.
 
-| Member | Annual limit | What to look at |
+| Member | Limit | What to look at |
 | --- | --- | --- |
-| MBR-100001 Layla Hassan | 10,000 | No claims, for the example above |
+| MBR-100001 Layla Hassan | 10,000 | No claims. Use it for the example above |
 | MBR-100002 Omar Farouk | 25,000 | Approved, rejected and pending claims |
 | MBR-100003 Nour El-Sayed | 50,000 | Large pending claims |
-| MBR-100004 Youssef Mansour | 15,000 | 1,500 left: a pending claim of exactly 1,500 (approvable) and one of 2,000 (blocked) |
-| MBR-100005 Mariam Abdelrahman | 75,000 | The busiest member |
-| MBR-100006 Karim Nabil | 5,000 | Limit used up, so its pending claim is blocked |
-| MBR-100007 Hana Mostafa | 20,000 | A mix of approved and pending claims |
+| MBR-100004 Youssef Mansour | 15,000 | 1,500 left: one claim fits exactly, one is too big |
+| MBR-100005 Mariam Abdelrahman | 75,000 | The most claims |
+| MBR-100006 Karim Nabil | 5,000 | Limit used up |
+| MBR-100007 Hana Mostafa | 20,000 | Approved and pending claims |
+
+## Safeguards
+
+| Safeguard | What it does |
+| --- | --- |
+| **Safe approvals** | Two people approving at the same moment take turns, so the limit can never be exceeded |
+| **Duplicate warning** | Warns when a claim has the same member, provider, date and amount as an existing one. It warns but never blocks |
+| **Rate limits** | Each client can make 300 reads and 60 changes per minute. Above that, the API asks it to wait |
+| **Decision log** | Every approval, rejection and refused attempt is written as one JSON line (see below) |
+
+To read the decision log:
+
+```bash
+docker compose exec backend sh -c "tail -f storage/logs/decisions-*.log"
+```
 
 ## How it works
 
-**Architecture.** The browser talks to the Vite server, which proxies `/api` through Nginx to Laravel. Inside Laravel, thin controllers call use cases, which apply domain rules and use repositories to reach MySQL.
+**Architecture.** The browser talks to the API through Nginx. Laravel keeps the business rules in the middle, apart from HTTP and the database.
 
 [![System architecture](docs/diagrams/system-architecture.png)](docs/diagrams/system-architecture.html)
 
-**Database.** Four tables. Remaining benefit is never stored: it is always the annual limit minus approved claims, so an approval can only reduce it once.
+**Database.** Four tables. The remaining benefit is never stored: it is always the limit minus approved claims.
 
 [![Database schema](docs/diagrams/database-erd.png)](docs/diagrams/database-erd.html)
 
-**Safe approvals.** Each approval locks the policy row before checking the benefit. Two reviewers approving at the same moment therefore take turns, and the approved total can never exceed the limit. A test races separate processes against MySQL to prove it.
+**Safe approvals.** An approval locks the policy row first, so a second reviewer waits, then sees the updated total.
 
-[![Two simultaneous approvals on one policy](docs/diagrams/approval-locking.png)](docs/diagrams/approval-locking.html)
+[![Two approvals at the same time](docs/diagrams/approval-locking.png)](docs/diagrams/approval-locking.html)
 
-Click a diagram to open its interactive version. GitHub shows HTML as code, so download the file and open it in a browser.
-
-**More detail:**
-
-- [Architecture](docs/ARCHITECTURE.md): how each rule is enforced, the layers, database and frontend
-- [API reference](docs/API.md)
-- [Testing](docs/TESTING.md): how to run the tests, and the test for each edge case
-- [Plan](docs/PLAN.md) and [changelog](CHANGELOG.md)
+**More detail:** [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Testing](docs/TESTING.md) · [Frontend guide](frontend/README.md) · [Changelog](CHANGELOG.md)
 
 ## Assumptions
 
-- One currency (EGP). Approved claims are reimbursed in full; there are no partial approvals.
-- "Today" (the latest allowed treatment date) is the calendar day in Africa/Cairo. Both currency and timezone can be configured.
-- Each member has one policy for one calendar year, as the brief states. The code supports more than one policy: a claim always draws on the policy that covered its treatment date.
-- Providers are entered by name. A matching name (ignoring case and spacing) reuses the existing provider.
+- One currency (EGP). Approved claims are paid in full; there are no partial approvals.
+- "Today" means today in Cairo. A treatment date can't be after it.
+- Each member has one policy for one calendar year, as the brief says. A claim uses the policy that covered its treatment date.
+- A provider is matched by name, ignoring capital letters and spaces.
 - A rejection reason must be 5 to 1,000 characters.
-- Members and policies come from the demo data, because member registration is out of scope.
+- Members and policies come from the demo data, because registration is out of scope.
 
 ## Known limitations
 
-- **No login or permissions**, because user accounts are out of scope. Anyone with the URL can approve claims, and the reviewer's identity is not recorded (the decision time is).
-- **Development setup.** The frontend runs on the Vite dev server and Laravel runs in debug mode. A production setup would serve a static build with debug off.
-- **Overlapping policies are not blocked in the database.** That doesn't matter while policies come only from the seed data.
-- **Desktop and tablet only.** The layout works on phones but isn't optimised for them, and the interface is English only.
-- **CI.** A GitHub Actions workflow is included and every step passes locally. GitHub would not start it on this private repository at the time of writing.
+- **No login,** because user accounts are out of scope. Anyone with the link can approve, and the log can't record who decided.
+- **Rate limits count per IP address.** People behind one office network share the limit.
+- **Overlapping policies aren't blocked by the database.** Only the demo data creates policies.
+- **Desktop and tablet only.** Phones work but aren't optimised. English only.
+- **CI.** A GitHub Actions workflow is included and passes locally, but GitHub wouldn't run it on this private repository.
 
-## Use of AI tools
+## How AI was used
 
-This project was built with an AI coding assistant (Claude Code). It drafted the plan, code, tests and documentation, and every part was checked:
+I worked with an AI coding assistant (Claude Code). **I planned and reviewed; the AI wrote and checked.**
 
-- **Tests for every rule and edge case,** run after each change: 254 backend tests against real MySQL and 39 frontend tests.
-- **The concurrency protection was tested by breaking it.** Without the locks, ten competing approvals all succeeded, putting 30,000 against a 10,000 limit and failing the test. With the locks, the test passes.
-- **The example flow was run end to end in a real browser,** on a fresh clone started with `docker-compose up --build`, and the stack was restarted to confirm the data persists.
-- **Every page was reviewed in screenshots** at desktop and tablet widths. This led to fixes such as removing sideways scrolling in tables.
-- **The diagrams were generated from the code.** They were made with Archify: every box cites the source lines it represents, and those citations were checked automatically.
-
-The design choices above, especially the computed benefit and the policy-row locking, were reviewed and are understood by the author.
+- **I planned.** I wrote a detailed brief: the requirements, the architecture, the coding standards and the Git workflow.
+- **The AI built it,** step by step on separate branches, with tests for each step.
+- **I reviewed every result and asked for changes.** For example: remove sideways scrolling in tables, make the README simpler, check the work against the task PDF, and review the UI for everyday users.
+- **My reviews found real problems.** The PDF check showed that the demo data didn't match "one policy per member", and it was fixed. The UI review removed repeated figures and wording that sounded robotic.
+- **Nothing was taken on trust.** There are 274 backend tests against real MySQL and 44 frontend tests. The concurrency test was proven by removing the locks and watching it fail. The example flow was run in a real browser on a fresh install, in both setups.
+- **I understand the design** and can explain it: the computed remaining benefit, the policy-row lock, and the layered backend.

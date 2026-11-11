@@ -45,6 +45,16 @@ export async function submitClaim(payload: SubmitClaimPayload): Promise<Claim> {
 }
 
 /**
+ * Existing claims that look like the claim about to be submitted (same
+ * member, provider, treatment date and amount). Informational only.
+ */
+export async function fetchPossibleDuplicates(payload: SubmitClaimPayload): Promise<Claim[]> {
+  const { data } = await http.get<{ data: Claim[] }>('/claims/possible-duplicates', { params: payload })
+
+  return data.data
+}
+
+/**
  * Approve a pending claim. Fails with code "insufficient_benefit" when the
  * remaining benefit does not cover it, or "claim_already_decided".
  */

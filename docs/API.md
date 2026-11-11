@@ -39,6 +39,7 @@ Every error uses one envelope:
 | 422 | `treatment_date_in_future` | The treatment date is after today (business timezone) |
 | 422 | `treatment_not_covered` | No policy of the member covers the treatment date |
 | 422 | `insufficient_benefit` | The amount exceeds the policy's remaining benefit at approval time |
+| 429 | `too_many_requests` | More than the allowed requests per minute from one client (300 reads, 60 writes by default). The `Retry-After` header says how many seconds to wait |
 | 500 | `server_error` | Unexpected failure; no internals are exposed unless debug mode is on |
 
 ---
@@ -151,6 +152,12 @@ The same filters as `GET /claims`, without paging. Streams a UTF-8 CSV (with BOM
 
 Cells that a spreadsheet would run as a formula (starting with `=`, `+`, `-`, `@`, tab or carriage return) are prefixed with `'`.
 
+### `GET /claims/possible-duplicates`
+
+Existing claims that look like a claim about to be submitted: the same member, provider (ignoring case and spacing), treatment date and amount. It takes the same query fields as `POST /claims` and validates them with the same rules. The result is informational only: submission is never blocked.
+
+`{ "data": [ /* up to 5 claims, newest first, same shape as GET /claims */ ] }`
+
 ### `POST /claims`
 
 Submit a claim. It is always created as `pending`, and any `status` sent by the client is ignored.
@@ -221,13 +228,14 @@ A claim with the decisions currently available to a reviewer.
       "annual_limit": "15000.00",
       "approved_total": "13500.00",
       "remaining_benefit": "1500.00",
-      "used_percentage": 90
+      "used_percentage": 90,
+      "possible_duplicates": []
     }
   }
 }
 ```
 
-`approval_blocked_code` is `null` when approval is available, `insufficient_benefit` when the amount does not fit, or `claim_already_decided` for an approved or rejected claim.
+`possible_duplicates` lists up to five other claims with the same member, provider, treatment date and amount (`id`, `reference`, `status`, `submitted_at`). `approval_blocked_code` is `null` when approval is available, `insufficient_benefit` when the amount does not fit, or `claim_already_decided` for an approved or rejected claim.
 
 ### `POST /claims/{id}/approve`
 

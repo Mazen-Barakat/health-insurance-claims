@@ -4,6 +4,7 @@ namespace Tests\Unit\Application;
 
 use App\Application\DTOs\ClaimReview;
 use App\Application\Services\ClaimReviewService;
+use App\Application\Services\DuplicateClaimFinder;
 use App\Domain\Claims\Contracts\ClaimRepository;
 use App\Domain\Claims\Enums\ClaimStatus;
 use App\Domain\Claims\Exceptions\ClaimAlreadyDecidedException;
@@ -13,7 +14,9 @@ use App\Domain\Claims\Services\ApprovalPolicy;
 use App\Domain\Policies\Contracts\PolicyRepository;
 use App\Domain\Policies\Models\Policy;
 use App\Domain\Policies\ValueObjects\BenefitSummary;
+use App\Domain\Providers\Models\HealthcareProvider;
 use App\Domain\Shared\ValueObjects\Money;
+use Illuminate\Database\Eloquent\Collection;
 use Mockery;
 use Tests\TestCase;
 
@@ -59,14 +62,42 @@ class ClaimReviewServiceTest extends TestCase
 
         $claims = Mockery::mock(ClaimRepository::class);
         $claims->shouldReceive('getById')->once()->with(42)->andReturn($claim);
+        $claims->shouldReceive('findPossibleDuplicates')->andReturn(new Collection);
         $policies = Mockery::mock(PolicyRepository::class);
         $policies->shouldReceive('benefitSummary')->once()->with($claim->policy)
             ->andReturn(new BenefitSummary(Money::of('500'), Money::zero(), Money::of('100')));
 
-        $review = (new ClaimReviewService($claims, $policies, new ApprovalPolicy))->get(42);
+        $review = $this->service($claims, $policies)->get(42);
 
         $this->assertSame($claim, $review->claim);
         $this->assertTrue($review->canApprove());
+    }
+
+    public function test_it_lists_possible_duplicates_without_affecting_the_decision(): void
+    {
+        $claim = $this->claim('100.00');
+        $twin = new Claim(['amount' => '100.00']);
+
+        $claims = Mockery::mock(ClaimRepository::class);
+        $claims->shouldReceive('findPossibleDuplicates')->once()
+            ->with(9, 'Cairo Medical Center', Mockery::any(), Mockery::on(fn (Money $amount) => $amount->toString() === '100.00'), 42, 5)
+            ->andReturn(new Collection([$twin]));
+        $policies = Mockery::mock(PolicyRepository::class);
+        $policies->shouldReceive('benefitSummary')->once()
+            ->andReturn(new BenefitSummary(Money::of('500'), Money::zero(), Money::of('100')));
+
+        $review = $this->service($claims, $policies)->describe($claim);
+
+        $this->assertSame([$twin], $review->possibleDuplicates->all());
+        $this->assertTrue($review->canApprove(), 'A possible duplicate must not block approval.');
+    }
+
+    /**
+     * The service with the given repositories and the real rules.
+     */
+    private function service(ClaimRepository $claims, PolicyRepository $policies): ClaimReviewService
+    {
+        return new ClaimReviewService($claims, $policies, new ApprovalPolicy, new DuplicateClaimFinder($claims));
     }
 
     /**
@@ -78,8 +109,10 @@ class ClaimReviewServiceTest extends TestCase
         $policies->shouldReceive('benefitSummary')->once()
             ->andReturn(new BenefitSummary(Money::of($limit), Money::of($approved), Money::zero()));
 
-        return (new ClaimReviewService(Mockery::mock(ClaimRepository::class), $policies, new ApprovalPolicy))
-            ->describe($claim);
+        $claims = Mockery::mock(ClaimRepository::class);
+        $claims->shouldReceive('findPossibleDuplicates')->andReturn(new Collection);
+
+        return $this->service($claims, $policies)->describe($claim);
     }
 
     /**
@@ -87,8 +120,10 @@ class ClaimReviewServiceTest extends TestCase
      */
     private function claim(string $amount): Claim
     {
-        $claim = new Claim(['amount' => $amount]);
-        $claim->setRelation('policy', new Policy);
+        $claim = new Claim(['amount' => $amount, 'treatment_date' => '2026-06-01']);
+        $claim->id = 42;
+        $claim->setRelation('policy', new Policy(['member_id' => 9]));
+        $claim->setRelation('provider', new HealthcareProvider(['name' => 'Cairo Medical Center']));
 
         return $claim;
     }

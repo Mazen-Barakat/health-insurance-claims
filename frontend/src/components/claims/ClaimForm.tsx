@@ -4,17 +4,19 @@ import { useForm, useWatch, type UseFormSetError } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Building2, Info, Send } from 'lucide-react'
 import { CoverageSummary } from '@/components/claims/CoverageSummary'
+import { PossibleDuplicatesNotice } from '@/components/claims/PossibleDuplicatesNotice'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { buttonClasses } from '@/components/ui/buttonClasses'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import { Field, Input, Select } from '@/components/ui/Field'
 import { fieldDescriptionId } from '@/components/ui/fieldIds'
+import { usePossibleDuplicates } from '@/hooks/usePossibleDuplicates'
 import { useFormatters } from '@/hooks/useSettings'
 import { amountStanding, claimFormSchema, policyCovering, type ClaimFormValues } from '@/schemas/claimForm'
 import type { HealthcareProvider, Member } from '@/types/api'
 import { formatDate } from '@/utils/format'
-import { subtractAmounts } from '@/utils/money'
+import { compareAmounts, subtractAmounts } from '@/utils/money'
 
 export interface ClaimFormProps {
   /** Members to choose from. */
@@ -62,7 +64,10 @@ export function ClaimForm({ members, providers, today, initialMemberId, submitti
     }
   }, [initialMemberId, members, setValue])
 
-  const [memberId, treatmentDate, amount] = useWatch({ control, name: ['member_id', 'treatment_date', 'amount'] })
+  const [memberId, providerName, treatmentDate, amount] = useWatch({
+    control,
+    name: ['member_id', 'provider_name', 'treatment_date', 'amount'],
+  })
   const member = members.find((item) => String(item.id) === memberId)
 
   // The policy the claim will use: the one covering the treatment date, or
@@ -71,6 +76,22 @@ export function ClaimForm({ members, providers, today, initialMemberId, submitti
   const policy = treatmentDate ? coveringPolicy : (member?.current_policy ?? undefined)
   const dateOutsideCoverage = Boolean(member && treatmentDate && !errors.treatment_date && !coveringPolicy)
   const standing = policy && !errors.amount ? amountStanding(amount, policy.remaining_benefit) : null
+
+  // Look for an identical earlier claim once the form holds a complete, valid claim.
+  const complete =
+    coveringPolicy !== undefined &&
+    schema.safeParse({ member_id: memberId, provider_name: providerName, treatment_date: treatmentDate, amount })
+      .success
+  const duplicates = usePossibleDuplicates(
+    complete
+      ? {
+          member_id: Number(memberId),
+          provider_name: providerName.trim(),
+          treatment_date: treatmentDate,
+          amount: amount.trim(),
+        }
+      : null,
+  )
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -161,6 +182,8 @@ export function ClaimForm({ members, providers, today, initialMemberId, submitti
               </Field>
             </div>
 
+            {complete && <PossibleDuplicatesNotice duplicates={duplicates.data ?? []} context="form" />}
+
             {standing === 'exceeds' && policy && (
               <Alert tone="warning" title="More than the benefit left">
                 Only {money(policy.remaining_benefit)} is left on this policy, which is{' '}
@@ -169,9 +192,17 @@ export function ClaimForm({ members, providers, today, initialMemberId, submitti
               </Alert>
             )}
             {standing === 'near' && policy && (
-              <Alert tone="info" title="This uses most of the benefit left">
-                If it is approved, {money(subtractAmounts(policy.remaining_benefit, amount))} will be left on this
-                policy.
+              <Alert
+                tone="info"
+                title={
+                  compareAmounts(amount, policy.remaining_benefit) === 0
+                    ? 'This uses all of the benefit left'
+                    : 'This uses most of the benefit left'
+                }
+              >
+                {compareAmounts(amount, policy.remaining_benefit) === 0
+                  ? 'If it is approved, nothing will be left on this policy.'
+                  : `If it is approved, ${money(subtractAmounts(policy.remaining_benefit, amount))} will be left on this policy.`}
               </Alert>
             )}
 

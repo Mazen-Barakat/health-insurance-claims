@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-11-11
+
+### Added
+
+- **Duplicate warning:** a claim with the same member, provider, treatment date and amount as an existing one is flagged on the form and on the claim page. It is never blocked.
+- **Rate limits:** each client gets 300 reads and 60 changes a minute (configurable), with a 429 and `Retry-After` above that.
+- **Decision log:** every approval, rejection and refused attempt is one JSON line, with the benefit before and after.
+- **Production setup:** `docker-compose.prod.yml` serves the built app and API from one address, with debug off.
+- **README screenshots** of each page.
+
 ## [1.2.0] - 2026-11-11
 
 ### Changed
