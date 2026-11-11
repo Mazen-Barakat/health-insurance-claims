@@ -2,6 +2,10 @@
 
 namespace App\Infrastructure\Providers;
 
+use App\Domain\Members\Contracts\MemberRepository;
+use App\Domain\Policies\Contracts\PolicyRepository;
+use App\Infrastructure\Repositories\EloquentMemberRepository;
+use App\Infrastructure\Repositories\EloquentPolicyRepository;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -15,5 +19,8 @@ class RepositoryServiceProvider extends ServiceProvider
      *
      * @var array<class-string, class-string>
      */
-    public array $singletons = [];
+    public array $singletons = [
+        MemberRepository::class => EloquentMemberRepository::class,
+        PolicyRepository::class => EloquentPolicyRepository::class,
+    ];
 }

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Policies\Models;
 
+use App\Domain\Claims\Enums\ClaimStatus;
 use App\Domain\Claims\Models\Claim;
 use App\Domain\Members\Models\Member;
 use Carbon\CarbonInterface;
@@ -98,6 +99,24 @@ class Policy extends Model
         return $query
             ->where($this->qualifyColumn('coverage_start'), '<=', $day)
             ->where($this->qualifyColumn('coverage_end'), '>=', $day);
+    }
+
+    /**
+     * Add the approved and pending claim totals to each policy as the
+     * "approved_total" and "pending_total" attributes, in the same query.
+     *
+     * @param  Builder<Policy>  $query
+     * @return Builder<Policy>
+     */
+    public function scopeWithClaimTotals(Builder $query): Builder
+    {
+        return $query->withSum(
+            ['claims as approved_total' => fn (Builder $claims) => $claims->where('status', ClaimStatus::Approved->value)],
+            'amount',
+        )->withSum(
+            ['claims as pending_total' => fn (Builder $claims) => $claims->where('status', ClaimStatus::Pending->value)],
+            'amount',
+        );
     }
 
     /**
