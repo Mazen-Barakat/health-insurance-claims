@@ -6,13 +6,16 @@ use App\Application\Contracts\BusinessCalendar;
 use App\Application\Contracts\TransactionManager;
 use App\Infrastructure\Persistence\DatabaseTransactionManager;
 use App\Infrastructure\Time\SystemBusinessCalendar;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 /**
  * Binds application-level contracts to their infrastructure implementations
- * and applies framework-wide safety settings.
+ * and applies framework-wide safety settings and API rate limits.
  */
 class AppServiceProvider extends ServiceProvider
 {
@@ -41,5 +44,21 @@ class AppServiceProvider extends ServiceProvider
         // testing instead of letting them pass silently.
         Model::preventLazyLoading(! $this->app->isProduction());
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
+
+        $this->configureRateLimits();
+    }
+
+    /**
+     * Named limiters used by the API routes, counted per client IP address.
+     */
+    private function configureRateLimits(): void
+    {
+        RateLimiter::for('api-reads', fn (Request $request): Limit => Limit::perMinute(
+            (int) config('claims.rate_limits.reads')
+        )->by('reads|'.$request->ip()));
+
+        RateLimiter::for('api-writes', fn (Request $request): Limit => Limit::perMinute(
+            (int) config('claims.rate_limits.writes')
+        )->by('writes|'.$request->ip()));
     }
 }

@@ -12,7 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Requests arrive through Nginx (and the Vite proxy in development).
+        // Trust forwarded client addresses only from private networks, so
+        // rate limits count real clients rather than the proxy.
+        $middleware->trustProxies(at: ['127.0.0.1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Business rule violations are expected outcomes, not incidents to log.

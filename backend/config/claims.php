@@ -27,6 +27,16 @@ return [
     /*
     | Page sizes for the claims list.
     */
+    /*
+    | Requests allowed per minute for each client IP address. Reads cover
+    | every GET; writes cover submitting, approving and rejecting claims.
+    | Generous on purpose: they stop runaway scripts and floods, not people.
+    */
+    'rate_limits' => [
+        'reads' => (int) env('RATE_LIMIT_READS_PER_MINUTE', 300),
+        'writes' => (int) env('RATE_LIMIT_WRITES_PER_MINUTE', 60),
+    ],
+
     'pagination' => [
         'default_per_page' => 10,
         'max_per_page' => 100,

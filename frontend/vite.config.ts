@@ -28,6 +28,8 @@ export default defineConfig({
       '/api': {
         target: apiProxyTarget,
         changeOrigin: true,
+        // Tell the API who the real client is (used for rate limiting).
+        xfwd: true,
       },
     },
   },
