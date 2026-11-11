@@ -3,11 +3,16 @@
 namespace App\Domain\Claims\Contracts;
 
 use App\Domain\Claims\Models\Claim;
+use App\Domain\Claims\ValueObjects\ClaimFilters;
+use App\Domain\Claims\ValueObjects\ClaimStatistics;
 use App\Domain\Policies\Models\Policy;
 use App\Domain\Providers\Models\HealthcareProvider;
 use App\Domain\Shared\ValueObjects\Money;
 use Carbon\CarbonInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\LazyCollection;
 
 /**
  * Persistence of claims.
@@ -46,4 +51,31 @@ interface ClaimRepository
      * Persist changes made to a claim.
      */
     public function save(Claim $claim): void;
+
+    /**
+     * One page of the claims matching the filters, in the requested order.
+     *
+     * @return LengthAwarePaginator<int, Claim>
+     */
+    public function paginate(ClaimFilters $filters, int $page, int $perPage): LengthAwarePaginator;
+
+    /**
+     * Every claim matching the filters, in the requested order, loaded in
+     * chunks so that large result sets can be streamed with constant memory.
+     *
+     * @return LazyCollection<int, Claim>
+     */
+    public function lazy(ClaimFilters $filters): LazyCollection;
+
+    /**
+     * The most recently submitted claims.
+     *
+     * @return Collection<int, Claim>
+     */
+    public function latest(int $limit): Collection;
+
+    /**
+     * Claim counts and amount totals per status.
+     */
+    public function statistics(): ClaimStatistics;
 }

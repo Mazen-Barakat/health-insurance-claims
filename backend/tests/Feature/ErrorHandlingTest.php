@@ -24,7 +24,7 @@ class ErrorHandlingTest extends TestCase
 
     public function test_unsupported_methods_return_a_json_error(): void
     {
-        $this->deleteJson('/api/v1/ping')
+        $this->deleteJson('/api/v1/settings')
             ->assertStatus(405)
             ->assertJsonPath('code', 'method_not_allowed');
     }

@@ -3,6 +3,7 @@
 namespace App\Domain\Members\Contracts;
 
 use App\Domain\Members\Models\Member;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
@@ -31,4 +32,9 @@ interface MemberRepository
      * Number of members.
      */
     public function count(): int;
+
+    /**
+     * Number of members who have a policy covering the given day.
+     */
+    public function countCoveredOn(CarbonInterface $date): int;
 }

@@ -4,6 +4,7 @@ namespace App\Infrastructure\Repositories;
 
 use App\Domain\Members\Contracts\MemberRepository;
 use App\Domain\Members\Models\Member;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -47,6 +48,16 @@ final class EloquentMemberRepository implements MemberRepository
     public function count(): int
     {
         return Member::query()->count();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function countCoveredOn(CarbonInterface $date): int
+    {
+        return Member::query()
+            ->whereHas('policies', fn (Builder $policies) => $policies->covering($date))
+            ->count();
     }
 
     /**
