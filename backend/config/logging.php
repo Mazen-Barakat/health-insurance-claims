@@ -1,5 +1,6 @@
 <?php
 
+use Monolog\Formatter\JsonFormatter;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -92,6 +93,31 @@ return [
                 'connectionString' => 'tls://'.env('PAPERTRAIL_URL').':'.env('PAPERTRAIL_PORT'),
             ],
             'processors' => [PsrLogMessageProcessor::class],
+        ],
+
+        // Review decisions: one JSON line per approval, rejection or refusal,
+        // kept in a daily file and also written to stderr (docker compose logs).
+        'decisions' => [
+            'driver' => 'stack',
+            'channels' => ['decisions_file', 'decisions_stderr'],
+            'ignore_exceptions' => false,
+        ],
+
+        'decisions_file' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/decisions.log'),
+            'level' => 'info',
+            'days' => (int) env('DECISION_LOG_DAYS', 90),
+            'formatter' => JsonFormatter::class,
+            'replace_placeholders' => true,
+        ],
+
+        'decisions_stderr' => [
+            'driver' => 'monolog',
+            'level' => 'info',
+            'handler' => StreamHandler::class,
+            'handler_with' => ['stream' => 'php://stderr'],
+            'formatter' => JsonFormatter::class,
         ],
 
         'stderr' => [

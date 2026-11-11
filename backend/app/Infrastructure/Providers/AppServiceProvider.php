@@ -3,7 +3,9 @@
 namespace App\Infrastructure\Providers;
 
 use App\Application\Contracts\BusinessCalendar;
+use App\Application\Contracts\DecisionLog;
 use App\Application\Contracts\TransactionManager;
+use App\Infrastructure\Logging\ChannelDecisionLog;
 use App\Infrastructure\Persistence\DatabaseTransactionManager;
 use App\Infrastructure\Time\SystemBusinessCalendar;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -27,6 +29,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(
             TransactionManager::class,
             fn (Application $app): TransactionManager => new DatabaseTransactionManager($app['db']->connection()),
+        );
+
+        $this->app->singleton(
+            DecisionLog::class,
+            fn (Application $app): DecisionLog => new ChannelDecisionLog(
+                $app['log']->channel($app['config']->get('claims.decision_log_channel'))
+            ),
         );
 
         $this->app->singleton(

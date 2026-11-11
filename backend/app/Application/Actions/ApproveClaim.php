@@ -3,6 +3,7 @@
 namespace App\Application\Actions;
 
 use App\Application\Contracts\BusinessCalendar;
+use App\Application\Contracts\DecisionLog;
 use App\Application\Contracts\TransactionManager;
 use App\Domain\Claims\Contracts\ClaimRepository;
 use App\Domain\Claims\Exceptions\ClaimAlreadyDecidedException;
@@ -10,6 +11,7 @@ use App\Domain\Claims\Exceptions\InsufficientBenefitException;
 use App\Domain\Claims\Models\Claim;
 use App\Domain\Claims\Services\ApprovalPolicy;
 use App\Domain\Policies\Contracts\PolicyRepository;
+use App\Domain\Shared\Exceptions\DomainException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
@@ -29,6 +31,9 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
  *
  * Locks are always taken in the same order (policy, then claim), in both
  * approval and rejection, so two reviews can never deadlock each other.
+ *
+ * Every outcome is recorded in the decision log: approvals after commit,
+ * refusals (insufficient benefit, already decided) as they happen.
  */
 final class ApproveClaim
 {
@@ -38,6 +43,7 @@ final class ApproveClaim
      * @param  ApprovalPolicy  $approvalPolicy  The rule deciding whether approval is possible.
      * @param  BusinessCalendar  $calendar  Supplies the decision timestamp.
      * @param  TransactionManager  $transactions  Runs the decision atomically.
+     * @param  DecisionLog  $decisions  Records the outcome.
      */
     public function __construct(
         private readonly ClaimRepository $claims,
@@ -45,6 +51,7 @@ final class ApproveClaim
         private readonly ApprovalPolicy $approvalPolicy,
         private readonly BusinessCalendar $calendar,
         private readonly TransactionManager $transactions,
+        private readonly DecisionLog $decisions,
     ) {}
 
     /**
@@ -58,19 +65,28 @@ final class ApproveClaim
      */
     public function execute(int $claimId): Claim
     {
-        return $this->transactions->run(function () use ($claimId): Claim {
-            $policy = $this->policies->lockForClaim($claimId);
-            $claim = $this->claims->lockById($claimId);
+        try {
+            [$claim, $benefit] = $this->transactions->run(function () use ($claimId): array {
+                $policy = $this->policies->lockForClaim($claimId);
+                $claim = $this->claims->lockById($claimId);
+                $benefit = $this->policies->lockedBenefitSummary($policy);
 
-            $this->approvalPolicy->assertApprovable(
-                $claim,
-                $this->policies->lockedBenefitSummary($policy),
-            );
+                $this->approvalPolicy->assertApprovable($claim, $benefit);
 
-            $claim->approve($this->calendar->now());
-            $this->claims->save($claim);
+                $claim->approve($this->calendar->now());
+                $this->claims->save($claim);
 
-            return $claim;
-        });
+                return [$claim, $benefit];
+            });
+        } catch (DomainException $refusal) {
+            $this->decisions->refused($claimId, 'approve', $refusal);
+
+            throw $refusal;
+        }
+
+        // Recorded only once the transaction has committed.
+        $this->decisions->approved($claim, $benefit);
+
+        return $claim;
     }
 }

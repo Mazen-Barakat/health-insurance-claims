@@ -18,6 +18,7 @@ use Mockery;
 use Mockery\MockInterface;
 use Tests\Support\FixedCalendar;
 use Tests\Support\ImmediateTransactionManager;
+use Tests\Support\RecordingDecisionLog;
 use Tests\TestCase;
 
 /**
@@ -31,6 +32,8 @@ class ApproveClaimTest extends TestCase
 
     private ImmediateTransactionManager $transactions;
 
+    private RecordingDecisionLog $decisions;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -38,6 +41,7 @@ class ApproveClaimTest extends TestCase
         $this->claims = Mockery::mock(ClaimRepository::class);
         $this->policies = Mockery::mock(PolicyRepository::class);
         $this->transactions = new ImmediateTransactionManager;
+        $this->decisions = new RecordingDecisionLog;
     }
 
     public function test_it_approves_a_pending_claim_that_fits_the_remaining_benefit(): void
@@ -52,6 +56,8 @@ class ApproveClaimTest extends TestCase
         $this->assertSame(ClaimStatus::Approved, $claim->status);
         $this->assertSame('2026-06-15 10:00:00', $claim->reviewed_at->format('Y-m-d H:i:s'));
         $this->assertSame(1, $this->transactions->runs);
+        // Logged with the benefit as it was when the approval was decided.
+        $this->assertSame([['approved', null, '4000.00']], $this->decisions->events);
     }
 
     public function test_it_locks_the_policy_before_the_claim_and_totals_under_the_lock(): void
@@ -84,6 +90,7 @@ class ApproveClaimTest extends TestCase
             $this->assertSame('4000.00', $exception->details()['remaining_benefit']);
             $this->assertSame(ClaimStatus::Pending, $claim->status);
             $this->assertNull($claim->reviewed_at);
+            $this->assertSame([['approve refused', 15, 'insufficient_benefit']], $this->decisions->events);
         }
     }
 
@@ -117,9 +124,13 @@ class ApproveClaimTest extends TestCase
         $this->claims->shouldNotReceive('lockById');
         $this->claims->shouldNotReceive('save');
 
-        $this->expectException(ModelNotFoundException::class);
-
-        $this->action()->execute(999);
+        try {
+            $this->action()->execute(999);
+            $this->fail('An unknown claim was approved.');
+        } catch (ModelNotFoundException) {
+            // A missing claim is not a decision, so nothing is logged.
+            $this->assertSame([], $this->decisions->events);
+        }
     }
 
     /**
@@ -145,6 +156,7 @@ class ApproveClaimTest extends TestCase
             new ApprovalPolicy,
             new FixedCalendar('2026-06-15 10:00:00'),
             $this->transactions,
+            $this->decisions,
         );
     }
 

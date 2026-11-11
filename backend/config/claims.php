@@ -25,6 +25,11 @@ return [
     'currency' => env('CLAIMS_CURRENCY', 'EGP'),
 
     /*
+    | Log channel that records every review decision (see config/logging.php).
+    */
+    'decision_log_channel' => env('DECISION_LOG_CHANNEL', 'decisions'),
+
+    /*
     | Page sizes for the claims list.
     */
     /*
