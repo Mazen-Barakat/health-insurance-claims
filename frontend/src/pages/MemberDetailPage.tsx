@@ -106,7 +106,7 @@ export function MemberDetailPage() {
         <CoverageCard member={member} />
       </div>
 
-      {member.policies.length > 0 && (
+      {member.policies.length > 1 && (
         <Card className="mt-6">
           <CardHeader
             icon={<ScrollText className="h-5 w-5" aria-hidden="true" />}
@@ -132,7 +132,7 @@ function ProfileCard({ member }: { member: Member }) {
         <div className="flex items-center gap-4">
           <MemberAvatar name={member.full_name} seed={member.id} size="lg" />
           <div className="min-w-0">
-            <p className="truncate text-lg font-semibold text-slate-900">{member.full_name}</p>
+            <p className="truncate text-lg font-semibold text-ink-900">{member.full_name}</p>
             <div className="mt-1.5">
               <CoverageBadge state={member.current_policy?.state ?? null} />
             </div>
@@ -276,12 +276,12 @@ function ClaimsHistory({ member }: { member: Member }) {
 function Fact({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-sunken text-slate-500">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-sunken text-ink-500">
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</dt>
-        <dd className="mt-0.5 truncate font-medium text-slate-900">{value}</dd>
+        <dt className="text-xs font-medium uppercase tracking-wide text-ink-500">{label}</dt>
+        <dd className="mt-0.5 truncate font-medium text-ink-900">{value}</dd>
       </div>
     </div>
   )
@@ -293,12 +293,12 @@ function Fact({ icon: Icon, label, value }: { icon: LucideIcon; label: string; v
 function Figure({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: string; value: string; hint?: string }) {
   return (
     <div className="rounded-xl bg-surface-muted p-4">
-      <dt className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-slate-500">
+      <dt className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-ink-500">
         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
         {label}
       </dt>
-      <dd className="tabular mt-1.5 text-sm font-semibold text-slate-900">{value}</dd>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      <dd className="tabular mt-1.5 text-sm font-semibold text-ink-900">{value}</dd>
+      {hint && <p className="mt-1 text-xs text-ink-500">{hint}</p>}
     </div>
   )
 }
