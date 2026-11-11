@@ -1,0 +1,30 @@
+# Local reference material (never committed)
+Health_Insurance_Claims_Task.pdf
+Health_Insurance_Claims_Task.md
+prompt.md
+
+# Environment
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Dependencies
+node_modules/
+vendor/
+
+# Build output
+dist/
+build/
+coverage/
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Tooling
+.claude/
+*.log
