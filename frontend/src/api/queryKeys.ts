@@ -1,4 +1,4 @@
-import type { ClaimListParams } from '@/types/api'
+import type { ClaimListParams, SubmitClaimPayload } from '@/types/api'
 
 /**
  * Central definition of TanStack Query cache keys.
@@ -19,5 +19,6 @@ export const queryKeys = {
     all: ['claims'] as const,
     list: (params: ClaimListParams) => ['claims', 'list', params] as const,
     detail: (claimId: number) => ['claims', 'detail', claimId] as const,
+    duplicates: (payload: SubmitClaimPayload) => ['claims', 'duplicates', payload] as const,
   },
 }
