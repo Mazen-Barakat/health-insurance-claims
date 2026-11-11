@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  compareAmounts,
-  fromCents,
-  isValidAmountFormat,
-  percentageOf,
-  subtractAmounts,
-  toCents,
-} from '@/utils/money'
+import { compareAmounts, fromCents, isValidAmountFormat, percentageOf, subtractAmounts, toCents } from '@/utils/money'
 
 describe('toCents', () => {
   it('converts decimal strings to whole cents', () => {

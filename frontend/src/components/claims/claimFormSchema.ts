@@ -46,10 +46,7 @@ export function claimFormSchema(today: string) {
       .trim()
       .min(1, 'Please enter the requested amount.')
       .refine((value) => /^-?\d+(\.\d+)?$/.test(value), 'The amount must be a number.')
-      .refine(
-        (value) => !/^-?\d+\.\d{3,}$/.test(value),
-        'The amount cannot have more than two decimal places.',
-      )
+      .refine((value) => !/^-?\d+\.\d{3,}$/.test(value), 'The amount cannot have more than two decimal places.')
       .refine((value) => (toCents(value) ?? 1) > 0, 'The amount must be greater than zero.')
       .refine(
         (value) => toCents(value) === null || compareAmounts(value, MAX_AMOUNT) <= 0,
