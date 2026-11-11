@@ -74,7 +74,7 @@ export function DashboardPage() {
                   value={formatCount(stats.claims.pending.count)}
                   detail={`${money(stats.claims.pending.amount)} requested`}
                   icon={Clock}
-                  tone="amber"
+                  tone="warning"
                   to="/claims?status=pending"
                   linkLabel="View pending claims"
                 />
@@ -83,7 +83,7 @@ export function DashboardPage() {
                   value={money(stats.claims.approved.amount)}
                   detail={`Across ${pluralise(stats.claims.approved.count, 'approved claim')}`}
                   icon={CheckCircle2}
-                  tone="emerald"
+                  tone="success"
                   to="/claims?status=approved"
                   linkLabel="View approved claims"
                 />
@@ -92,7 +92,7 @@ export function DashboardPage() {
                   value={formatCount(stats.claims.rejected.count)}
                   detail={`${money(stats.claims.rejected.amount)} not reimbursed`}
                   icon={XCircle}
-                  tone="rose"
+                  tone="danger"
                   to="/claims?status=rejected"
                   linkLabel="View rejected claims"
                 />
@@ -101,10 +101,7 @@ export function DashboardPage() {
           </section>
 
           <section aria-labelledby="quick-actions-heading" className="mt-8">
-            <h2
-              id="quick-actions-heading"
-              className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-500"
-            >
+            <h2 id="quick-actions-heading" className="mb-4 text-sm font-semibold uppercase tracking-wide text-ink-500">
               Quick actions
             </h2>
             <div className="grid gap-4 md:grid-cols-3">
@@ -202,7 +199,11 @@ function Hero({ pendingCount, today }: { pendingCount: number | undefined; today
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             to="/claims?status=pending&sort=submitted_at&direction=asc"
-            className={buttonClasses('primary', 'lg', 'bg-white text-brand-800 hover:bg-brand-50 active:bg-brand-100')}
+            className={buttonClasses(
+              'primary',
+              'lg',
+              'bg-surface text-brand-800 hover:bg-brand-50 active:bg-brand-100',
+            )}
           >
             <Clock className="h-5 w-5" aria-hidden="true" />
             Review pending claims
@@ -241,17 +242,17 @@ function QuickAction({
   return (
     <Link
       to={to}
-      className="group flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-raised"
+      className="group flex items-center gap-4 rounded-2xl border border-ink-200/80 bg-surface p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-raised"
     >
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white">
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-slate-900">{title}</span>
-        <span className="block text-sm text-slate-500">{description}</span>
+        <span className="block text-sm font-semibold text-ink-900">{title}</span>
+        <span className="block text-sm text-ink-500">{description}</span>
       </span>
       <ArrowRight
-        className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600"
+        className="h-4 w-4 shrink-0 text-ink-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600"
         aria-hidden="true"
       />
     </Link>

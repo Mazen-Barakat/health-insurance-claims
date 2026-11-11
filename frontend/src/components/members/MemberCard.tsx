@@ -27,15 +27,15 @@ export function MemberCard({ member }: MemberCardProps) {
       <div className="flex items-start gap-3.5 p-6 pb-4">
         <MemberAvatar name={member.full_name} seed={member.id} />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-base font-semibold text-slate-900">
+          <h2 className="truncate text-base font-semibold text-ink-900">
             <Link to={`/members/${member.id}`} className="rounded-sm after:absolute after:inset-0 after:rounded-2xl">
               {member.full_name}
             </Link>
           </h2>
-          <p className="mt-0.5 text-sm text-slate-500">{member.member_number}</p>
+          <p className="mt-0.5 text-sm text-ink-500">{member.member_number}</p>
         </div>
         <ArrowRight
-          className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600"
+          className="mt-1 h-4 w-4 shrink-0 text-ink-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600"
           aria-hidden="true"
         />
       </div>
@@ -48,17 +48,17 @@ export function MemberCard({ member }: MemberCardProps) {
         <div className="mt-4 flex flex-1 flex-col justify-end gap-4 px-6 pb-6">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
             <div className="col-span-2">
-              <dt className="flex items-center gap-1.5 text-slate-500">
+              <dt className="flex items-center gap-1.5 text-ink-500">
                 <CalendarRange className="h-3.5 w-3.5" aria-hidden="true" />
                 Coverage period
               </dt>
-              <dd className="tabular mt-0.5 font-medium text-slate-800">
+              <dd className="tabular mt-0.5 font-medium text-ink-800">
                 {formatPeriod(policy.coverage_start, policy.coverage_end)}
               </dd>
             </div>
             <div className="col-span-2">
-              <dt className="text-slate-500">Annual limit</dt>
-              <dd className="tabular mt-0.5 font-medium text-slate-800">{money(policy.annual_limit)}</dd>
+              <dt className="text-ink-500">Annual limit</dt>
+              <dd className="tabular mt-0.5 font-medium text-ink-800">{money(policy.annual_limit)}</dd>
             </div>
           </dl>
           <div className="rounded-xl bg-surface-muted p-4">
@@ -66,8 +66,8 @@ export function MemberCard({ member }: MemberCardProps) {
           </div>
         </div>
       ) : (
-        <div className="mx-6 mb-6 mt-4 flex flex-1 items-center gap-3 rounded-xl border border-dashed border-slate-200 bg-surface-muted p-4 text-sm text-slate-500">
-          <ShieldOff className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
+        <div className="mx-6 mb-6 mt-4 flex flex-1 items-center gap-3 rounded-xl border border-dashed border-ink-200 bg-surface-muted p-4 text-sm text-ink-500">
+          <ShieldOff className="h-5 w-5 shrink-0 text-ink-400" aria-hidden="true" />
           No policy covers today. Claims can only be submitted for treatment dates inside an earlier coverage period.
         </div>
       )}

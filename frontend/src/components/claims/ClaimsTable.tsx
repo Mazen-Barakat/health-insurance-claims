@@ -43,8 +43,9 @@ export interface ClaimsTableProps {
 /**
  * Claims in a table: reference, member, provider, treatment date, amount,
  * status and submission time. Each row links to the claim's review page.
- * On narrower screens the provider and submission time columns are hidden;
- * both remain visible on the claim page.
+ * The table never scrolls sideways: the provider (and, below 1280px, the
+ * treatment date) are stacked under the claim reference, and the submission
+ * time only gets its own column on wide screens. All of it is on the claim page.
  * Sortable columns expose their state to assistive technology.
  */
 export function ClaimsTable({
@@ -64,11 +65,10 @@ export function ClaimsTable({
   const columns: Column[] = [
     { key: 'reference', label: 'Claim' },
     ...(hideMember ? [] : [{ key: 'member', label: 'Member', sort: 'member_number' as const }]),
-    { key: 'provider', label: 'Healthcare provider', visibility: 'hidden lg:table-cell' },
-    { key: 'treatment', label: 'Treatment date', sort: 'treatment_date' },
+    { key: 'treatment', label: 'Treated', sort: 'treatment_date', visibility: 'hidden xl:table-cell' },
     { key: 'amount', label: 'Amount', sort: 'amount', align: 'right' },
     { key: 'status', label: 'Status', sort: 'status' },
-    { key: 'submitted', label: 'Submitted', sort: 'submitted_at', visibility: 'hidden xl:table-cell' },
+    { key: 'submitted', label: 'Submitted', sort: 'submitted_at', visibility: 'hidden wide:table-cell' },
   ]
 
   if (!loading && claims.length === 0) {
@@ -81,11 +81,11 @@ export function ClaimsTable({
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[36rem] text-left text-sm">
+    <div>
+      <table className="w-full text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <tr className="border-b border-ink-200 bg-ink-50 text-xs font-semibold uppercase tracking-wide text-ink-500">
             {columns.map((column) => {
               const sortable = column.sort !== undefined && onSortChange !== undefined
               const active = sortable && sort === column.sort
@@ -96,7 +96,7 @@ export function ClaimsTable({
                   scope="col"
                   aria-sort={active ? (direction === 'asc' ? 'ascending' : 'descending') : undefined}
                   className={cn(
-                    'whitespace-nowrap px-4 py-3.5 first:pl-6 last:pr-6',
+                    'whitespace-nowrap px-3 py-3 first:pl-5 last:pr-5 lg:px-4 lg:first:pl-6 lg:last:pr-6',
                     column.align === 'right' && 'text-right',
                     column.visibility,
                   )}
@@ -106,7 +106,7 @@ export function ClaimsTable({
                       type="button"
                       onClick={() => toggleSort(column.sort!)}
                       className={cn(
-                        '-mx-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 uppercase tracking-wide transition-colors hover:text-slate-800',
+                        '-mx-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 uppercase tracking-wide transition-colors hover:text-ink-800',
                         active && 'text-brand-700',
                       )}
                     >
@@ -118,7 +118,7 @@ export function ClaimsTable({
                           <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
                         )
                       ) : (
-                        <ChevronsUpDown className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
+                        <ChevronsUpDown className="h-3.5 w-3.5 text-ink-300" aria-hidden="true" />
                       )}
                     </button>
                   ) : (
@@ -140,38 +140,36 @@ export function ClaimsTable({
             claims.map((claim) => (
               <tr
                 key={claim.id}
-                className="group relative border-b border-slate-100 transition-colors last:border-0 hover:bg-brand-50/40"
+                className="group relative border-b border-ink-100 transition-colors last:border-0 hover:bg-brand-50/40"
               >
-                <td className="whitespace-nowrap py-4 pl-6 pr-4">
+                <td className="py-3.5 pl-5 pr-3 lg:pl-6 lg:pr-4">
                   <Link
                     to={`/claims/${claim.id}`}
-                    className="rounded-sm font-semibold text-brand-700 after:absolute after:inset-0 hover:underline"
+                    className="whitespace-nowrap rounded-sm font-bold text-brand-700 after:absolute after:inset-0 hover:underline"
                   >
                     {claim.reference}
                   </Link>
+                  <p className="mt-0.5 max-w-[15rem] truncate text-xs text-ink-500" title={claim.provider.name}>
+                    {claim.provider.name}
+                  </p>
+                  <p className="tabular text-xs text-ink-500 xl:hidden">Treated {formatDate(claim.treatment_date)}</p>
                 </td>
                 {!hideMember && (
-                  <td className="whitespace-nowrap px-4 py-4">
-                    <p className="font-medium text-slate-900">{claim.member.full_name}</p>
-                    <p className="text-xs text-slate-500">{claim.member.member_number}</p>
+                  <td className="px-3 py-3.5 lg:px-4">
+                    <p className="font-semibold text-ink-900">{claim.member.full_name}</p>
+                    <p className="text-xs text-ink-500">{claim.member.member_number}</p>
                   </td>
                 )}
-                <td
-                  className="hidden max-w-[13rem] truncate px-4 py-4 text-slate-700 lg:table-cell"
-                  title={claim.provider.name}
-                >
-                  {claim.provider.name}
-                </td>
-                <td className="tabular whitespace-nowrap px-4 py-4 text-slate-700">
+                <td className="tabular hidden whitespace-nowrap px-4 py-3.5 text-ink-700 xl:table-cell">
                   {formatDate(claim.treatment_date)}
                 </td>
-                <td className="tabular whitespace-nowrap px-4 py-4 text-right font-semibold text-slate-900">
+                <td className="tabular whitespace-nowrap px-3 py-3.5 text-right font-bold text-ink-900 lg:px-4">
                   {money(claim.amount)}
                 </td>
-                <td className="whitespace-nowrap px-4 py-4">
+                <td className="whitespace-nowrap px-3 py-3.5 pr-5 lg:px-4 wide:pr-4">
                   <StatusBadge status={claim.status} />
                 </td>
-                <td className="tabular hidden whitespace-nowrap py-4 pl-4 pr-6 text-slate-500 xl:table-cell">
+                <td className="tabular hidden whitespace-nowrap py-3.5 pl-4 pr-6 text-ink-500 wide:table-cell">
                   {dateTime(claim.submitted_at)}
                 </td>
               </tr>

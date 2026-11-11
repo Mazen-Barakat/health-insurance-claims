@@ -74,10 +74,10 @@ export function formatDateTime(iso: string, timeZone: string): string {
 }
 
 /**
- * Format a coverage period as "1 Jan 2026 – 31 Dec 2026".
+ * Format a coverage period as "1 Jan 2026 to 31 Dec 2026".
  */
 export function formatPeriod(start: string, end: string): string {
-  return `${formatDate(start)} – ${formatDate(end)}`
+  return `${formatDate(start)} to ${formatDate(end)}`
 }
 
 /**

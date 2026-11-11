@@ -40,7 +40,7 @@ describe('formatDateTime', () => {
 
 describe('formatPeriod', () => {
   it('joins the start and end of a coverage period', () => {
-    expect(formatPeriod('2026-01-01', '2026-12-31')).toBe('1 Jan 2026 – 31 Dec 2026')
+    expect(formatPeriod('2026-01-01', '2026-12-31')).toBe('1 Jan 2026 to 31 Dec 2026')
   })
 })
 

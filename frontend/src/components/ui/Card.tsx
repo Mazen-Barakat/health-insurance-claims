@@ -13,7 +13,7 @@ export function Card({ interactive = false, className, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        'rounded-2xl border border-slate-200/80 bg-white shadow-card',
+        'rounded-2xl border border-ink-200 bg-surface shadow-card',
         interactive && 'transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-raised',
         className,
       )}
@@ -39,7 +39,7 @@ export interface CardHeaderProps {
  */
 export function CardHeader({ title, description, icon, action, className }: CardHeaderProps) {
   return (
-    <div className={cn('flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5', className)}>
+    <div className={cn('flex items-start justify-between gap-4 border-b border-ink-100 px-6 py-5', className)}>
       <div className="flex min-w-0 items-start gap-3">
         {icon && (
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -47,8 +47,8 @@ export function CardHeader({ title, description, icon, action, className }: Card
           </span>
         )}
         <div className="min-w-0">
-          <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-          {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
+          <h2 className="text-base font-semibold text-ink-900">{title}</h2>
+          {description && <p className="mt-0.5 text-sm text-ink-500">{description}</p>}
         </div>
       </div>
       {action && <div className="shrink-0">{action}</div>}

@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-11-11
+
+### Changed
+
+- **Visual refresh:** semantic colour tokens with WCAG AA text contrast, Plus Jakarta Sans as the UI font, a light sidebar, and flatter cards without coloured edge bars.
+- **Tables:** every table fits its card from 768px to 1600px with no sideways scrolling.
+- **Demo data:** every member now has exactly one policy for the current calendar year, as the brief states.
+- **Documentation:** a shorter README, with the detail moved to `docs/ARCHITECTURE.md` and `docs/TESTING.md`.
+
+### Fixed
+
+- Interface copy no longer uses dashes (coverage periods read "1 Jan 2026 to 31 Dec 2026").
+
 ## [1.0.1] - 2026-11-11
 
 ### Added

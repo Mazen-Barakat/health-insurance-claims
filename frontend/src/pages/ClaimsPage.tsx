@@ -99,7 +99,7 @@ export function ClaimsPage() {
       />
 
       <Card>
-        <div className="flex flex-col gap-4 border-b border-slate-100 px-6 py-5 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex flex-col gap-4 border-b border-ink-100 px-6 py-5 xl:flex-row xl:items-center xl:justify-between">
           <div className="w-full xl:max-w-xs">
             <label htmlFor="claim-search" className="sr-only">
               Search by member number
@@ -157,13 +157,13 @@ export function ClaimsPage() {
                         {params.member_number && (
                           <>
                             No claims for member numbers containing{' '}
-                            <span className="font-semibold text-slate-700">"{params.member_number}"</span>
+                            <span className="font-semibold text-ink-700">"{params.member_number}"</span>
                           </>
                         )}
                         {params.member_number && params.status && ' with status '}
                         {!params.member_number && params.status && 'No claims with status '}
                         {params.status && (
-                          <span className="font-semibold text-slate-700">{STATUS_LABELS[params.status]}</span>
+                          <span className="font-semibold text-ink-700">{STATUS_LABELS[params.status]}</span>
                         )}
                         . Try a different member number or status.
                       </>

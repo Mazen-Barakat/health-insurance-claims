@@ -30,7 +30,7 @@ export function SkeletonRows({ rows = 6, columns, columnClassNames = [] }: Skele
   return (
     <>
       {Array.from({ length: rows }, (_, row) => (
-        <tr key={row} className="border-b border-slate-100 last:border-0">
+        <tr key={row} className="border-b border-ink-100 last:border-0">
           {Array.from({ length: columns }, (_, column) => (
             <td key={column} className={cn('px-4 py-4 first:pl-6', columnClassNames[column])}>
               <Skeleton className={cn(column === 0 ? 'w-24' : 'w-full max-w-[9rem]')} />
