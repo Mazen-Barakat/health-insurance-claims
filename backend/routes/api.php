@@ -1,5 +1,6 @@
 <?php
 
+use App\Presentation\Http\Controllers\Api\MemberController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,4 +15,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
     Route::get('/ping', fn () => response()->json(['message' => 'pong']));
+
+    // Coverage
+    Route::get('/members', [MemberController::class, 'index']);
+    Route::get('/members/{member}', [MemberController::class, 'show'])->whereNumber('member');
 });
